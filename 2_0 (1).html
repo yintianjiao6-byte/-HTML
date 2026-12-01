@@ -1,0 +1,3817 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>网点管家 2.0 · 移动端原型演示</title>
+<style>
+  :root {
+    --brand: #E60012;
+    --brand-dark: #C4000F;
+    --brand-soft: #FFF1F2;
+    --brand-border: #FECDD3;
+    --bg: #F4F5F7;
+    --card: #FFFFFF;
+    --text-1: #111827;
+    --text-2: #4B5563;
+    --text-3: #9CA3AF;
+    --border: #EEF0F4;
+    --green: #10B981;
+    --green-soft: #ECFDF5;
+    --blue: #2563EB;
+    --blue-soft: #EFF6FF;
+    --amber: #F59E0B;
+    --amber-soft: #FFFBEB;
+    --red-soft: #FEF2F2;
+    --radius-card: 14px;
+    --radius-sm: 10px;
+    --shadow-card: 0 2px 10px rgba(15, 23, 42, 0.04);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    height: 100%;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+    color: var(--text-1);
+    background: #E9ECF2;
+    font-size: 14px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+  .num { font-variant-numeric: tabular-nums; }
+  button { font-family: inherit; border: none; background: none; cursor: pointer; color: inherit; }
+  input, select, textarea { font-family: inherit; outline: none; }
+
+  /* Desktop Presentation Wrapper */
+  .stage {
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 18px 16px;
+    gap: 12px;
+  }
+  .demo-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255,255,255,0.92);
+    backdrop-filter: blur(10px);
+    padding: 6px 12px;
+    border-radius: 999px;
+    box-shadow: 0 4px 16px rgba(15,23,42,0.08);
+    font-size: 12px;
+    color: var(--text-2);
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .demo-toolbar .demo-label { font-weight: 600; color: var(--text-1); margin-right: 4px; }
+  .demo-btn {
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 500;
+    background: #F3F4F6;
+    color: var(--text-2);
+    transition: all 0.18s;
+  }
+  .demo-btn.active { background: var(--brand); color: #fff; }
+  .demo-btn:hover:not(.active) { background: #E5E7EB; }
+
+  /* Phone Frame */
+  .phone-shell {
+    width: 393px;
+    height: min(852px, calc(100vh - 82px));
+    background: var(--bg);
+    border-radius: 40px;
+    box-shadow: 0 24px 64px rgba(15, 23, 42, 0.2), 0 0 0 8px #1E293B, 0 0 0 10px #334155;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  @media (max-width: 500px) {
+    body { background: var(--bg); }
+    .stage { padding: 0; gap: 0; height: 100%; }
+    .demo-toolbar { display: none; }
+    .phone-shell {
+      width: 100%;
+      height: 100dvh;
+      border-radius: 0;
+      box-shadow: none;
+    }
+  }
+
+  /* Status Bar (simulated on desktop, minimal on mobile) */
+  .status-bar {
+    height: 36px;
+    padding: 8px 20px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 600;
+    background: #fff;
+    flex-shrink: 0;
+    user-select: none;
+  }
+  @media (max-width: 500px) { .status-bar { display: none; } }
+
+  /* Main App Viewport */
+  #app-root {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+    background: var(--bg);
+  }
+  .page-scroll {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    padding: 12px 12px 24px;
+  }
+  .page-scroll::-webkit-scrollbar { width: 3px; }
+  .page-scroll::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.12); border-radius: 3px; }
+
+  /* Top Store Header */
+  .top-header {
+    background: #fff;
+    padding: 8px 14px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .store-trigger {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    flex: 1;
+    text-align: left;
+  }
+  .store-icon {
+    width: 32px; height: 32px;
+    border-radius: 10px;
+    background: var(--brand-soft);
+    color: var(--brand);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .store-meta { min-width: 0; }
+  .store-name {
+    font-size: 15px; font-weight: 700; color: var(--text-1);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .store-sub { font-size: 11px; color: var(--text-3); margin-top: 1px; }
+  .store-pill {
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: var(--brand-soft);
+    color: var(--brand);
+    font-size: 11px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    flex-shrink: 0;
+    transition: background 0.15s;
+  }
+  .store-pill:active { background: #FFE4E6; }
+
+  /* Search Bar */
+  .search-wrap {
+    background: #fff;
+    padding: 0 14px 10px;
+    flex-shrink: 0;
+  }
+  .search-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #F3F4F6;
+    border-radius: 10px;
+    padding: 8px 12px;
+  }
+  .search-box input {
+    flex: 1; border: none; background: transparent; font-size: 13px; color: var(--text-1);
+  }
+  .search-box input::placeholder { color: var(--text-3); }
+  .scan-btn { color: var(--brand); display: flex; align-items: center; padding: 2px; }
+
+  /* Cards & Section Titles */
+  .card {
+    background: var(--card);
+    border-radius: var(--radius-card);
+    padding: 14px;
+    margin-bottom: 10px;
+    box-shadow: var(--shadow-card);
+  }
+  .card-hero {
+    background: linear-gradient(135deg, #FFF5F5 0%, #FFFFFF 65%, #FFF8F6 100%);
+    border: 1px solid #FFE4E6;
+  }
+  .sec-hd {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .sec-title {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-1);
+  }
+  .sec-title::before {
+    content: "";
+    width: 3px;
+    height: 13px;
+    border-radius: 2px;
+    background: var(--brand);
+    display: inline-block;
+  }
+  .sec-more {
+    font-size: 12px;
+    color: var(--text-3);
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+  }
+  .sec-action {
+    font-size: 12px;
+    color: var(--brand);
+    font-weight: 600;
+  }
+
+  /* Progress Bar */
+  .pbar {
+    height: 7px;
+    background: #F1F2F5;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .pbar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #FF4D4F, var(--brand));
+    transition: width 0.35s ease;
+  }
+  .pbar-fill.green { background: linear-gradient(90deg, #34D399, #10B981); }
+  .pbar-fill.blue { background: linear-gradient(90deg, #60A5FA, #2563EB); }
+  .pbar-fill.amber { background: linear-gradient(90deg, #FBBF24, #F59E0B); }
+
+  /* Grid Helpers */
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+
+  .stat-tile {
+    background: #F8F9FB;
+    border-radius: var(--radius-sm);
+    padding: 10px;
+  }
+  .stat-tile.clickable { cursor: pointer; transition: background 0.15s; }
+  .stat-tile.clickable:active { background: #EEF0F5; }
+  .stat-lbl { font-size: 11px; color: var(--text-3); display: flex; align-items: center; justify-content: space-between; }
+  .stat-val { font-size: 17px; font-weight: 700; color: var(--text-1); margin-top: 3px; }
+  .stat-val.red { color: var(--brand); }
+  .stat-val.green { color: var(--green); }
+  .stat-val.blue { color: var(--blue); }
+  .stat-val.amber { color: var(--amber); }
+
+  /* Badges & Pills */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 7px;
+    border-radius: 6px;
+    font-size: 10px;
+    font-weight: 600;
+  }
+  .badge-red { background: var(--red-soft); color: var(--brand); }
+  .badge-green { background: var(--green-soft); color: #059669; }
+  .badge-blue { background: var(--blue-soft); color: var(--blue); }
+  .badge-amber { background: var(--amber-soft); color: #D97706; }
+  .badge-gray { background: #F3F4F6; color: var(--text-2); }
+
+  /* Quick Functions 4x2 */
+  .func-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 2px;
+    border-radius: 10px;
+    transition: background 0.15s;
+  }
+  .func-item:active { background: #F3F4F6; }
+  .func-icon {
+    width: 42px; height: 42px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .func-name { font-size: 11px; color: var(--text-2); font-weight: 500; text-align: center; }
+
+  /* Risk Warning 2x4 */
+  .risk-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    border-radius: 12px;
+    background: #F8F9FB;
+    border: 1px solid #F1F2F5;
+    text-align: left;
+    transition: transform 0.12s, background 0.15s;
+  }
+  .risk-card:active { transform: scale(0.98); background: #F1F3F7; }
+  .risk-ico {
+    width: 38px; height: 38px;
+    border-radius: 11px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .risk-num { font-size: 16px; font-weight: 700; color: var(--text-1); line-height: 1.15; }
+  .risk-lbl { font-size: 11px; color: var(--text-2); margin-top: 2px; }
+
+  /* Core Metric Card */
+  .metric-card {
+    background: #F8F9FB;
+    border: 1px solid #F1F2F5;
+    border-radius: 12px;
+    padding: 11px 12px;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 6px;
+    transition: all 0.15s;
+  }
+  .metric-card:active { background: #FFF1F2; border-color: var(--brand-border); }
+  .metric-top { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--text-2); }
+  .metric-num { font-size: 20px; font-weight: 800; color: var(--text-1); letter-spacing: -0.3px; }
+
+  /* Cockpit Sub-Tabs */
+  .subtab-bar {
+    background: #fff;
+    display: flex;
+    align-items: center;
+    padding: 0 8px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .subtab-scroll {
+    flex: 1;
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .subtab-scroll::-webkit-scrollbar { display: none; }
+  .subtab-btn {
+    padding: 10px 12px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-2);
+    position: relative;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .subtab-btn.active {
+    color: var(--brand);
+    font-weight: 700;
+  }
+  .subtab-btn.active::after {
+    content: "";
+    position: absolute;
+    left: 14px; right: 14px; bottom: 0;
+    height: 2.5px;
+    border-radius: 2px;
+    background: var(--brand);
+  }
+  .subtab-gear {
+    width: 34px; height: 34px;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text-2);
+    border-left: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  /* Date Filter Strip */
+  .date-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    gap: 8px;
+  }
+  .seg-ctrl {
+    display: inline-flex;
+    background: #E5E7EB;
+    padding: 2px;
+    border-radius: 8px;
+  }
+  .seg-btn {
+    padding: 4px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-2);
+  }
+  .seg-btn.active {
+    background: #fff;
+    color: var(--brand);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  }
+  .date-picker-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #fff;
+    border: 1px solid var(--border);
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-1);
+  }
+  .date-arrow { color: var(--text-3); padding: 0 3px; font-weight: 700; }
+  .date-arrow:active { color: var(--brand); }
+
+  /* Pills / Filter Chips */
+  .chip-row {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 4px;
+    margin-bottom: 10px;
+  }
+  .chip-row::-webkit-scrollbar { display: none; }
+  .chip {
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 500;
+    background: #F3F4F6;
+    color: var(--text-2);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .chip.active { background: var(--brand-soft); color: var(--brand); font-weight: 700; }
+
+  /* Accordion */
+  .acc-item {
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 8px;
+    border: 1px solid var(--border);
+  }
+  .acc-hd {
+    width: 100%;
+    padding: 11px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .acc-body { padding: 0 10px 10px; display: flex; flex-direction: column; gap: 8px; }
+  .acc-metric {
+    background: #fff;
+    border-radius: 10px;
+    padding: 10px;
+    border: 1px solid rgba(0,0,0,0.04);
+  }
+
+  /* Data Table (with sticky header support) */
+  .tbl-wrap {
+    overflow-x: auto;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+  table.dt {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    background: #fff;
+  }
+  table.dt thead th {
+    position: sticky;
+    top: 0;
+    background: #F8F9FB;
+    color: var(--text-3);
+    font-weight: 600;
+    padding: 9px 8px;
+    text-align: left;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    z-index: 2;
+  }
+  table.dt tbody td {
+    padding: 10px 8px;
+    border-bottom: 1px solid #F3F4F6;
+    vertical-align: middle;
+  }
+  table.dt tbody tr:last-child td { border-bottom: none; }
+  table.dt tbody tr:active { background: #FAFAFB; }
+  .td-num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+  .td-link { color: var(--brand); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+  .td-blue { color: var(--blue); font-weight: 600; }
+
+  /* Switch Toggle */
+  .switch-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--text-2);
+    cursor: pointer;
+  }
+  .switch {
+    width: 36px; height: 20px;
+    border-radius: 999px;
+    background: #D1D5DB;
+    position: relative;
+    transition: background 0.2s;
+  }
+  .switch.on { background: var(--brand); }
+  .switch::after {
+    content: "";
+    position: absolute;
+    top: 2px; left: 2px;
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    transition: transform 0.2s;
+  }
+  .switch.on::after { transform: translateX(16px); }
+
+  /* Bottom Tab Bar */
+  .tabbar {
+    height: calc(58px + var(--safe-bottom));
+    padding-bottom: var(--safe-bottom);
+    background: #fff;
+    border-top: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    flex-shrink: 0;
+    z-index: 20;
+  }
+  .tab-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    color: var(--text-3);
+    font-size: 10px;
+    font-weight: 500;
+    position: relative;
+  }
+  .tab-btn.active { color: var(--brand); font-weight: 700; }
+  .tab-dot {
+    position: absolute;
+    top: 7px;
+    right: calc(50% - 14px);
+    min-width: 15px;
+    height: 15px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: var(--brand);
+    color: #fff;
+    font-size: 9px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Secondary / Sub-Page Overlay Stack */
+  .subpage-layer {
+    position: absolute;
+    inset: 0;
+    background: var(--bg);
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    transform: translateX(100%);
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+  }
+  .subpage-layer.open {
+    transform: translateX(0);
+    pointer-events: auto;
+  }
+  .nav-bar {
+    height: 48px;
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 12px;
+    flex-shrink: 0;
+  }
+  .nav-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-1);
+    padding: 6px 4px;
+  }
+  .nav-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-1);
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: 60%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .nav-right { font-size: 12px; color: var(--brand); font-weight: 600; z-index: 1; }
+
+  /* Bottom Sheet / Modal */
+  .modal-mask {
+    position: absolute;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    z-index: 60;
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .modal-mask.open { display: flex; }
+  .modal-mask.center { align-items: center; padding: 20px; }
+  .sheet {
+    width: 100%;
+    max-height: 82%;
+    background: #fff;
+    border-radius: 20px 20px 0 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    animation: slideUp 0.22s ease;
+  }
+  .dialog {
+    width: 100%;
+    max-width: 330px;
+    background: #fff;
+    border-radius: 18px;
+    padding: 18px;
+    box-shadow: 0 16px 40px rgba(0,0,0,0.2);
+    animation: popIn 0.18s ease;
+  }
+  @keyframes slideUp { from { transform: translateY(40px); opacity: 0.6; } to { transform: translateY(0); opacity: 1; } }
+  @keyframes popIn { from { transform: scale(0.94); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .sheet-hd {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .sheet-title { font-size: 16px; font-weight: 700; }
+  .sheet-body { padding: 14px 16px; overflow-y: auto; flex: 1; }
+  .sheet-ft {
+    padding: 12px 16px calc(12px + var(--safe-bottom));
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 10px;
+  }
+  .btn-primary {
+    flex: 1;
+    background: var(--brand);
+    color: #fff;
+    font-weight: 700;
+    font-size: 14px;
+    padding: 11px 16px;
+    border-radius: 10px;
+    text-align: center;
+  }
+  .btn-primary:active { background: var(--brand-dark); }
+  .btn-secondary {
+    flex: 1;
+    background: #F3F4F6;
+    color: var(--text-2);
+    font-weight: 600;
+    font-size: 14px;
+    padding: 11px 16px;
+    border-radius: 10px;
+    text-align: center;
+  }
+
+  /* Toast */
+  .toast {
+    position: absolute;
+    left: 50%;
+    bottom: 84px;
+    transform: translateX(-50%) translateY(10px);
+    background: rgba(17, 24, 39, 0.9);
+    color: #fff;
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+    max-width: 88%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.2s;
+    z-index: 90;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* Empty State */
+  .empty-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 56px 24px;
+    text-align: center;
+    color: var(--text-3);
+    gap: 10px;
+  }
+  .empty-title { font-size: 14px; font-weight: 700; color: var(--text-2); }
+  .empty-sub { font-size: 12px; color: var(--text-3); }
+
+  /* Copy Button */
+  .copy-btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: #F3F4F6;
+    color: var(--text-2);
+    font-size: 10px;
+    margin-left: 4px;
+  }
+  .copy-btn:active { background: var(--brand-soft); color: var(--brand); }
+
+  /* Floating AI Ball */
+  .fab-zhitu {
+    position: absolute;
+    right: 14px;
+    bottom: 74px;
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #FF6B6B, var(--brand));
+    color: #fff;
+    font-size: 12px;
+    font-weight: 800;
+    box-shadow: 0 6px 18px rgba(230, 0, 18, 0.35);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 25;
+  }
+  .fab-zhitu:active { transform: scale(0.94); }
+
+  /* Form controls inside subpages */
+  .filter-bar {
+    background: #fff;
+    padding: 8px 12px;
+    display: flex;
+    gap: 8px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .filter-select {
+    flex: 1;
+    background: #F3F4F6;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-1);
+  }
+  .form-group { margin-bottom: 12px; }
+  .form-label { font-size: 12px; color: var(--text-2); font-weight: 600; margin-bottom: 5px; display: block; }
+  .form-input {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid #E5E7EB;
+    background: #fff;
+    font-size: 13px;
+    color: var(--text-1);
+  }
+  .form-input:disabled { background: #F3F4F6; color: var(--text-2); }
+  .form-input:focus { border-color: var(--brand); }
+
+  /* Podium */
+  .podium {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr 1fr;
+    gap: 8px;
+    align-items: end;
+    margin: 12px 0 14px;
+  }
+  .podium-card {
+    border-radius: 14px;
+    padding: 12px 8px;
+    text-align: center;
+    border: 1px solid var(--border);
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+  <!-- Desktop Quick Demo Bar -->
+  <div class="demo-toolbar" id="demo-toolbar">
+    <span class="demo-label">网点管家 2.0 演示视角</span>
+    <button class="demo-btn active" data-demo="single" onclick="quickSwitchDemo('single')">单网点视角（金桥）</button>
+    <button class="demo-btn" data-demo="multi" onclick="quickSwitchDemo('multi')">多网点汇总（6店）</button>
+    <button class="demo-btn" data-demo="org" onclick="openStoreSwitcher('org')">组织层级下钻</button>
+  </div>
+
+  <!-- Mobile Phone Shell -->
+  <div class="phone-shell">
+    <div class="status-bar">
+      <span>09:41</span>
+      <span style="display:flex;align-items:center;gap:5px;">
+        <svg width="14" height="10" viewBox="0 0 14 10" fill="currentColor"><rect x="0" y="6" width="2.5" height="4" rx="0.6"/><rect x="3.8" y="4" width="2.5" height="6" rx="0.6"/><rect x="7.6" y="2" width="2.5" height="8" rx="0.6"/><rect x="11.4" y="0" width="2.5" height="10" rx="0.6"/></svg>
+        <span>5G</span>
+        <svg width="20" height="10" viewBox="0 0 22 11" fill="none"><rect x="0.8" y="1" width="18" height="9" rx="2.2" stroke="currentColor" stroke-width="1.3"/><rect x="2.5" y="2.7" width="13.5" height="5.6" rx="1" fill="currentColor"/><rect x="19.5" y="3.5" width="1.8" height="4" rx="0.8" fill="currentColor"/></svg>
+      </span>
+    </div>
+
+    <div id="app-root">
+      <!-- Main Tab Viewport -->
+      <div id="main-container" style="flex:1;display:flex;flex-direction:column;overflow:hidden;"></div>
+
+      <!-- Floating Zhitu Helper -->
+      <button class="fab-zhitu" id="fab-zhitu" onclick="openZhituAssistant()" title="智兔助手">智兔</button>
+
+      <!-- Bottom Tab Bar -->
+      <nav class="tabbar" id="tabbar"></nav>
+
+      <!-- Subpage Stack Container -->
+      <div id="subpage-stack"></div>
+
+      <!-- Modal / Bottom Sheet Container -->
+      <div class="modal-mask" id="modal-mask" onclick="if(event.target===this) closeModal()"></div>
+
+      <!-- Toast -->
+      <div class="toast" id="toast"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ======================== 1. DATA & STATE ======================== */
+const STORES = [
+  {
+    id: 'SGR282', name: '上海浦东金桥网点', region: '华东片区 · 上海代理区',
+    kpi: 92.4, status: '优秀', natRank: 128, natTotal: 2846, regRank: 3, regTotal: 24,
+    unqualified: 3, kpiDelta: '+2.6', gapReg1: 2.1, gapNat1: 7.6,
+    orders: 1286, ordersYest: 1209, ordersAvg: 1132,
+    nonPlatOrders: 167, nonPlatYest: 157, nonPlatAvg: 147,
+    pickupDone: 1142, pickupTotal: 1286, pickupTodayUn: 112, pickupTodayNoProb: 94, pickup7dUn: 32, pickup7dNoProb: 27,
+    pickupUnassigned: 52, pickupAssigned: 92,
+    handoverDone: 1078, handoverTotal: 1235, handoverNoScan: 104, handoverNoDep: 53,
+    vehDepDone: 4, vehDepWait: 1, vehNextDep: '19:00',
+    pickupStaff: 8, pickupStaffLow: 2,
+    arriveDone: 7412, arriveTotal: 16307, arriveUn: 438,
+    vehArrDone: 4, vehArrWait: 1, vehNextArr: '19:00',
+    signDone: 3658, signTotal: 4096, signUn: 438,
+    tomorrowPred: 4052, predAcc: 96.1,
+    stayTotal: 6307, stay48h: 438, sla2: 8, sla2Fine: 'RM 4.5',
+    deliverTotal: 3864, deliverStaff: 18, deliverStaffLow: 3,
+    claimWarn: 2, missedScan: 6,
+    platTicketWait: 2, platTicketEnd: 2, plat1h: 1, plat12h: 1,
+    normTicketWait: 3, normTicketEnd: 2, norm1h: 1, norm12h: 1,
+    fineTotal: 4052,
+    spark: [1080, 1140, 1190, 1120, 1250, 1210, 1286]
+  },
+  {
+    id: 'SGR283', name: '上海浦东世纪大道网点', region: '华东片区 · 上海代理区',
+    kpi: 93.6, status: '卓越', natRank: 86, natTotal: 2846, regRank: 2, regTotal: 24,
+    unqualified: 2, kpiDelta: '+1.8', gapReg1: 0.6, gapNat1: 6.4,
+    orders: 1420, ordersYest: 1380, ordersAvg: 1310,
+    nonPlatOrders: 210, nonPlatYest: 196, nonPlatAvg: 188,
+    pickupDone: 1295, pickupTotal: 1420, pickupTodayUn: 98, pickupTodayNoProb: 82, pickup7dUn: 27, pickup7dNoProb: 21,
+    pickupUnassigned: 38, pickupAssigned: 87,
+    handoverDone: 1210, handoverTotal: 1350, handoverNoScan: 88, handoverNoDep: 52,
+    vehDepDone: 5, vehDepWait: 1, vehNextDep: '19:30',
+    pickupStaff: 9, pickupStaffLow: 1,
+    arriveDone: 8920, arriveTotal: 17420, arriveUn: 365,
+    vehArrDone: 5, vehArrWait: 1, vehNextArr: '18:45',
+    signDone: 4120, signTotal: 4510, signUn: 390,
+    tomorrowPred: 4480, predAcc: 97.2,
+    stayTotal: 5410, stay48h: 312, sla2: 5, sla2Fine: 'RM 2.8',
+    deliverTotal: 4210, deliverStaff: 20, deliverStaffLow: 2,
+    claimWarn: 1, missedScan: 4,
+    platTicketWait: 1, platTicketEnd: 2, plat1h: 0, plat12h: 1,
+    normTicketWait: 2, normTicketEnd: 1, norm1h: 0, norm12h: 0,
+    fineTotal: 2380,
+    spark: [1290, 1340, 1310, 1360, 1405, 1380, 1420]
+  },
+  {
+    id: 'SGR281', name: '上海徐汇虹桥网点', region: '华东片区 · 上海代理区',
+    kpi: 94.2, status: '卓越', natRank: 64, natTotal: 2846, regRank: 1, regTotal: 24,
+    unqualified: 1, kpiDelta: '+3.1', gapReg1: 0.0, gapNat1: 5.8,
+    orders: 1650, ordersYest: 1590, ordersAvg: 1520,
+    nonPlatOrders: 245, nonPlatYest: 232, nonPlatAvg: 220,
+    pickupDone: 1532, pickupTotal: 1650, pickupTodayUn: 89, pickupTodayNoProb: 74, pickup7dUn: 29, pickup7dNoProb: 22,
+    pickupUnassigned: 32, pickupAssigned: 86,
+    handoverDone: 1468, handoverTotal: 1610, handoverNoScan: 92, handoverNoDep: 50,
+    vehDepDone: 6, vehDepWait: 1, vehNextDep: '20:00',
+    pickupStaff: 11, pickupStaffLow: 1,
+    arriveDone: 10240, arriveTotal: 18900, arriveUn: 298,
+    vehArrDone: 6, vehArrWait: 0, vehNextArr: '-',
+    signDone: 4860, signTotal: 5210, signUn: 350,
+    tomorrowPred: 5190, predAcc: 97.8,
+    stayTotal: 4920, stay48h: 240, sla2: 3, sla2Fine: 'RM 1.5',
+    deliverTotal: 4980, deliverStaff: 22, deliverStaffLow: 2,
+    claimWarn: 1, missedScan: 3,
+    platTicketWait: 1, platTicketEnd: 1, plat1h: 0, plat12h: 0,
+    normTicketWait: 1, normTicketEnd: 1, norm1h: 0, norm12h: 0,
+    fineTotal: 1420,
+    spark: [1480, 1520, 1560, 1540, 1610, 1590, 1650]
+  },
+  {
+    id: 'SGR285', name: '上海闵行莘庄网点', region: '华东片区 · 上海代理区',
+    kpi: 91.8, status: '优秀', natRank: 156, natTotal: 2846, regRank: 4, regTotal: 24,
+    unqualified: 3, kpiDelta: '+1.2', gapReg1: 2.4, gapNat1: 8.2,
+    orders: 1120, ordersYest: 1085, ordersAvg: 1040,
+    nonPlatOrders: 142, nonPlatYest: 138, nonPlatAvg: 130,
+    pickupDone: 982, pickupTotal: 1120, pickupTodayUn: 106, pickupTodayNoProb: 85, pickup7dUn: 32, pickup7dNoProb: 24,
+    pickupUnassigned: 46, pickupAssigned: 92,
+    handoverDone: 920, handoverTotal: 1065, handoverNoScan: 95, handoverNoDep: 50,
+    vehDepDone: 4, vehDepWait: 2, vehNextDep: '18:30',
+    pickupStaff: 7, pickupStaffLow: 1,
+    arriveDone: 6850, arriveTotal: 14800, arriveUn: 412,
+    vehArrDone: 3, vehArrWait: 2, vehNextArr: '19:15',
+    signDone: 3240, signTotal: 3680, signUn: 440,
+    tomorrowPred: 3690, predAcc: 95.4,
+    stayTotal: 5890, stay48h: 410, sla2: 7, sla2Fine: 'RM 3.9',
+    deliverTotal: 3420, deliverStaff: 16, deliverStaffLow: 2,
+    claimWarn: 3, missedScan: 7,
+    platTicketWait: 3, platTicketEnd: 2, plat1h: 1, plat12h: 1,
+    normTicketWait: 4, normTicketEnd: 3, norm1h: 1, norm12h: 1,
+    fineTotal: 3640,
+    spark: [990, 1020, 1050, 1030, 1090, 1085, 1120]
+  },
+  {
+    id: 'SGR286', name: '上海杨浦五角场网点', region: '华东片区 · 上海代理区',
+    kpi: 91.1, status: '优秀', natRank: 192, natTotal: 2846, regRank: 5, regTotal: 24,
+    unqualified: 4, kpiDelta: '+0.8', gapReg1: 3.1, gapNat1: 8.9,
+    orders: 980, ordersYest: 960, ordersAvg: 920,
+    nonPlatOrders: 128, nonPlatYest: 120, nonPlatAvg: 115,
+    pickupDone: 856, pickupTotal: 980, pickupTodayUn: 92, pickupTodayNoProb: 74, pickup7dUn: 32, pickup7dNoProb: 23,
+    pickupUnassigned: 42, pickupAssigned: 82,
+    handoverDone: 810, handoverTotal: 940, handoverNoScan: 84, handoverNoDep: 46,
+    vehDepDone: 3, vehDepWait: 1, vehNextDep: '19:20',
+    pickupStaff: 6, pickupStaffLow: 1,
+    arriveDone: 6120, arriveTotal: 13200, arriveUn: 380,
+    vehArrDone: 3, vehArrWait: 1, vehNextArr: '19:40',
+    signDone: 2980, signTotal: 3390, signUn: 410,
+    tomorrowPred: 3310, predAcc: 95.0,
+    stayTotal: 5120, stay48h: 365, sla2: 6, sla2Fine: 'RM 3.2',
+    deliverTotal: 3110, deliverStaff: 15, deliverStaffLow: 2,
+    claimWarn: 2, missedScan: 5,
+    platTicketWait: 2, platTicketEnd: 1, plat1h: 1, plat12h: 0,
+    normTicketWait: 2, normTicketEnd: 2, norm1h: 0, norm12h: 1,
+    fineTotal: 2910,
+    spark: [880, 910, 930, 905, 950, 960, 980]
+  },
+  {
+    id: 'SGR284', name: '上海浦东曹路网点', region: '华东片区 · 上海代理区',
+    kpi: 84.5, status: '一般', natRank: 412, natTotal: 2846, regRank: 6, regTotal: 24,
+    unqualified: 6, kpiDelta: '-1.1', gapReg1: 9.7, gapNat1: 15.5,
+    orders: 840, ordersYest: 890, ordersAvg: 870,
+    nonPlatOrders: 98, nonPlatYest: 105, nonPlatAvg: 102,
+    pickupDone: 698, pickupTotal: 840, pickupTodayUn: 104, pickupTodayNoProb: 82, pickup7dUn: 38, pickup7dNoProb: 29,
+    pickupUnassigned: 54, pickupAssigned: 88,
+    handoverDone: 642, handoverTotal: 780, handoverNoScan: 90, handoverNoDep: 48,
+    vehDepDone: 3, vehDepWait: 2, vehNextDep: '18:50',
+    pickupStaff: 6, pickupStaffLow: 2,
+    arriveDone: 5210, arriveTotal: 11800, arriveUn: 490,
+    vehArrDone: 2, vehArrWait: 2, vehNextArr: '20:10',
+    signDone: 2480, signTotal: 2960, signUn: 480,
+    tomorrowPred: 2890, predAcc: 93.8,
+    stayTotal: 6150, stay48h: 520, sla2: 11, sla2Fine: 'RM 6.2',
+    deliverTotal: 2620, deliverStaff: 14, deliverStaffLow: 3,
+    claimWarn: 4, missedScan: 9,
+    platTicketWait: 4, platTicketEnd: 3, plat1h: 2, plat12h: 2,
+    normTicketWait: 5, normTicketEnd: 4, norm1h: 2, norm12h: 1,
+    fineTotal: 5180,
+    spark: [890, 875, 860, 880, 855, 890, 840]
+  }
+];
+
+const ALL_METRICS = [
+  { key: 'pickupRate', label: '揽收进度', type: 'rate', targetTab: 'pickup' },
+  { key: 'signRate', label: '签收进度', type: 'rate', targetTab: 'delivery' },
+  { key: 'orders', label: '订单量', type: 'vol', targetTab: 'pickup' },
+  { key: 'pickupDone', label: '揽收量', type: 'vol', targetTab: 'pickup' },
+  { key: 'handoverDone', label: '发件量', type: 'vol', targetTab: 'pickup' },
+  { key: 'arriveDone', label: '到件量', type: 'vol', targetTab: 'delivery' },
+  { key: 'deliverTotal', label: '派件量', type: 'vol', targetTab: 'delivery' },
+  { key: 'signDone', label: '签收量', type: 'vol', targetTab: 'delivery' },
+  { key: 'claimWarn', label: '理赔预警', type: 'warn', targetTab: 'cs' }
+];
+
+const RISK_ITEMS = [
+  { id: 'veh', count: 3, title: '车辆异常', sub: '发车/到达晚点', color: '#F59E0B', bg: '#FFFBEB', icon: 'truck' },
+  { id: 'ticket', count: 11, title: '工单异常', sub: '超时未响应', color: '#E60012', bg: '#FFF1F2', icon: 'ticket' },
+  { id: 'pickup', count: 22, title: '揽收超时', sub: '未及时揽收', color: '#F97316', bg: '#FFF7ED', icon: 'box' },
+  { id: 'cargo', count: 5, title: '货损异常', sub: '异常包裹预警', color: '#EA580C', bg: '#FFEDD5', icon: 'alert' },
+  { id: 'delay', count: 18, title: '派送延迟', sub: '滞留风险件', color: '#2563EB', bg: '#EFF6FF', icon: 'clock' },
+  { id: 'complain', count: 4, title: '客户投诉', sub: '待跟进处理', color: '#DB2777', bg: '#FDF2F8', icon: 'phone' },
+  { id: 'safety', count: 2, title: '安全检查', sub: '场站巡检项', color: '#059669', bg: '#ECFDF5', icon: 'shield' },
+  { id: 'kpi', count: 3, title: 'KPI 预警', sub: '未达标项提醒', color: '#7C3AED', bg: '#F5F3FF', icon: 'chart' }
+];
+
+const QUICK_FUNCS = [
+  { id: 'meeting', name: '班前例会', bg: '#EFF6FF', color: '#2563EB', icon: 'users' },
+  { id: 'leads', name: '客户线索', bg: '#FFFBEB', color: '#D97706', icon: 'user' },
+  { id: 'bank', name: '企业银行', bg: '#FEF3C7', color: '#B45309', icon: 'bank' },
+  { id: 'image', name: '网点形象', bg: '#ECFDF5', color: '#059669', icon: 'store' },
+  { id: 'order', name: '订单分析', bg: '#FFF1F2', color: '#E60012', icon: 'chart' },
+  { id: 'volume', name: '业务量分析', bg: '#FFF7ED', color: '#EA580C', icon: 'cube' },
+  { id: 'approval', name: '审批中心', bg: '#F5F3FF', color: '#7C3AED', icon: 'ticket' },
+  { id: 'inspect', name: '网点巡检', bg: '#F0F9FF', color: '#0284C7', icon: 'shield' }
+];
+
+const APP_STATE = {
+  mainTab: 'home', // home | workbench | cockpit | inbox | mine
+  selectedStoreIds: ['SGR282'], // length === 1 => single view; > 1 => multi view
+  switcherMode: 'multi', // multi | org
+  homeMetrics: ['pickupRate', 'signRate', 'orders', 'pickupDone', 'handoverDone', 'arriveDone', 'deliverTotal', 'signDone', 'claimWarn'],
+  homeRankMetric: 'kpi',
+  homeRankExpanded: false,
+  cockpitTabs: [
+    { key: 'kpi', label: 'KPI', visible: true },
+    { key: 'pickup', label: '揽收', visible: true },
+    { key: 'delivery', label: '派签', visible: true },
+    { key: 'finance', label: '财务', visible: true },
+    { key: 'cs', label: '客服', visible: true },
+    { key: 'indicator', label: '指标', visible: true }
+  ],
+  cockpitTab: 'kpi',
+  dateGranularity: 'day', // day | month
+  dateIndex: 0, // 0 = 10-22 周三, -1 = 10-21 周二 ...
+  kpiAccordionOpen: { market: true, qc: false, fin: false, brand: false },
+  excludeLowPickup: false,
+  excludeLowDeliver: false,
+  indicatorFilter: 'all', // all | pass | fail
+  finTrendTab: 'uncollected', // uncollected | debtors
+  inboxTab: 'all', // all | fine
+  inboxDept: '全部',
+  workbenchGroup: 'ops',
+  alerts: [
+    { id: 1, type: 'pickup', tag: '紧急', cat: '揽收超时', title: '客户 TS007-JOJO 存在 12 票超时未揽收', time: '2026-11-26 12:48:00', desc: '车辆 沪A·D3821 尚未按计划抵达取件点，预计延误 35 分钟，请联系取件员吴强核实当前状态并及时安排补揽。', status: 'pending', expanded: true },
+    { id: 2, type: 'delay', tag: '紧急', cat: '派送延迟', title: '三段码 370-M01-PJ23 滞留 18 票待派送', time: '2026-11-26 11:30:00', desc: '该片区今日派件高峰，已有 18 票超过 24 小时未完成派送，建议调度支援人员协助清仓。', status: 'pending', expanded: false },
+    { id: 3, type: 'cargo', tag: '重要', cat: '货损异常', title: '高价值包裹异常破损预警（2 票）', time: '2026-11-26 10:15:00', desc: '运单 JT2839475610 等 2 票在分拣环节上报外包装破损，请及时拍照登记并联系收件客户。', status: 'pending', expanded: false },
+    { id: 4, type: 'veh', tag: '提醒', cat: '车辆异常', title: '班车 沪C·H2189 预计晚点 25 分钟到达', time: '2026-11-26 09:40:00', desc: '受高速路段拥堵影响，华东转运中心发往本网点的干线车辆预计晚点，请提前安排卸车班组。', status: 'processing', expanded: false },
+    { id: 5, type: 'ticket', tag: '紧急', cat: '工单异常', title: '平台催件工单即将超过 1H 响应时效', time: '2026-11-26 09:12:00', desc: '运单 650893083994（Urge Parcel）已等待 52 分钟，请客服专员立即处理避免考核扣分。', status: 'pending', expanded: false },
+    { id: 6, type: 'kpi', tag: '提醒', cat: 'KPI 预警', title: '实际揽收及时率 94.2%，距目标差 0.8%', time: '2026-11-26 08:30:00', desc: '今日非电商件揽收进度略慢，建议下午 15:00 前重点跟进未调派订单。', status: 'done', expanded: false }
+  ],
+  messages: [
+    { id: 'm1', cat: 'fine', dept: '质控部', title: '关于 11 月网点 SLA+2 留仓考核细则更新通知', time: '10:25', unread: true, body: '自 2026 年 12 月 1 日起，在仓超 48 小时且未做有效问题件登记的包裹将按阶梯标准计入质控罚款，请各网点负责人每日通过驾驶舱-派签-实时留仓及时跟进清仓。' },
+    { id: 'm2', cat: 'sys', dept: '运营部', title: '网点管家 2.0 多网点汇总看板正式上线', time: '昨天 18:10', unread: true, body: '支持多店老板与片区管理者在一屏内查看多网点核心指标汇总、网点分布与排行对比，点击顶部网点名称即可自由切换单店/多店视角。' },
+    { id: 'm3', cat: 'fine', dept: '财务部', title: '10 月份网络结算账单已生成，请及时核对', time: '11-24', unread: false, body: '您所属网点 2026 年 10 月网络结算结余明细已更新，可前往「驾驶舱 - 财务 - 经营分析」查看收入与奖罚明细。' }
+  ],
+  withdrawRecords: [
+    { id: 'W1', amount: '800.00', time: '2026-10-15 10:24', type: 'Withdrawal(提现)', status: '待网管审核', badge: 'badge-amber' },
+    { id: 'W2', amount: '1,000.00', time: '2026-10-14 16:02', type: 'Transfer to COD account', status: '待财务审核', badge: 'badge-blue' },
+    { id: 'W3', amount: '500.00', time: '2026-10-13 09:41', type: 'Withdrawal(提现)', status: '驳回', badge: 'badge-red', reason: '提现金额超出本期可提现余额，请核对后重新提交。' },
+    { id: 'W4', amount: '2,000.00', time: '2026-10-11 14:18', type: 'Withdrawal(提现)', status: '审核完成', badge: 'badge-green' }
+  ],
+  subpages: [] // stack of { type, title, props }
+};
+
+/* ======================== 2. SVG ICONS ======================== */
+function ico(name, size = 18) {
+  const s = `width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"`;
+  const map = {
+    home: `<svg ${s}><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>`,
+    briefcase: `<svg ${s}><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 12h18"/></svg>`,
+    chart: `<svg ${s}><path d="M3 3v18h18"/><path d="M7 16v-5"/><path d="M12 16V8"/><path d="M17 16v-3"/></svg>`,
+    bell: `<svg ${s}><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>`,
+    user: `<svg ${s}><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>`,
+    store: `<svg ${s}><path d="M3 9l1.5-5h15L21 9"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M5 12v8h14v-8"/></svg>`,
+    search: `<svg ${s}><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>`,
+    scan: `<svg ${s}><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg>`,
+    sliders: `<svg ${s}><line x1="4" y1="6" x2="20" y2="6"/><circle cx="9" cy="6" r="2" fill="currentColor"/><line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="2" fill="currentColor"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="10" cy="18" r="2" fill="currentColor"/></svg>`,
+    gear: `<svg ${s}><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`,
+    chevR: `<svg ${s}><path d="M9 18l6-6-6-6"/></svg>`,
+    chevL: `<svg ${s}><path d="M15 18l-6-6 6-6"/></svg>`,
+    chevD: `<svg ${s}><path d="M6 9l6 6 6-6"/></svg>`,
+    phone: `<svg ${s}><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>`,
+    truck: `<svg ${s}><rect x="1" y="3" width="15" height="13" rx="1"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>`,
+    box: `<svg ${s}><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>`,
+    alert: `<svg ${s}><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`,
+    clock: `<svg ${s}><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
+    shield: `<svg ${s}><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>`,
+    ticket: `<svg ${s}><path d="M3 7v4a2 2 0 1 1 0 4v4h18v-4a2 2 0 1 1 0-4V7H3z"/><line x1="12" y1="7" x2="12" y2="19" stroke-dasharray="2 2"/></svg>`,
+    map: `<svg ${s}><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>`,
+    headset: `<svg ${s}><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3z"/><path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>`,
+    users: `<svg ${s}><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
+    wallet: `<svg ${s}><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M16 12h4"/></svg>`,
+    cube: `<svg ${s}><path d="M12 2l9 5-9 5-9-5 9-5z"/><path d="M3 12l9 5 9-5"/><path d="M3 17l9 5 9-5"/></svg>`,
+    bank: `<svg ${s}><path d="M3 21h18"/><path d="M3 10h18"/><path d="M5 6l7-3 7 3"/><path d="M4 10v11"/><path d="M20 10v11"/><path d="M8 14v3"/><path d="M12 14v3"/><path d="M16 14v3"/></svg>`,
+    check: `<svg ${s}><polyline points="20 6 9 17 4 12"/></svg>`,
+    close: `<svg ${s}><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`
+  };
+  return map[name] || '';
+}
+
+/* ======================== 3. AGGREGATION & HELPERS ======================== */
+function isMultiView() {
+  return APP_STATE.selectedStoreIds.length > 1;
+}
+function getActiveStores() {
+  const list = STORES.filter(s => APP_STATE.selectedStoreIds.includes(s.id));
+  return list.length ? list : [STORES[0]];
+}
+function getAggData() {
+  const list = getActiveStores();
+  const mult = APP_STATE.dateGranularity === 'month' ? 26 : 1;
+  const shift = 1 + (APP_STATE.dateIndex * 0.025);
+  if (list.length === 1) {
+    const s = list[0];
+    const pickupRate = +((s.pickupDone / s.pickupTotal) * 100).toFixed(1);
+    const handoverRate = +((s.handoverDone / s.handoverTotal) * 100).toFixed(1);
+    const arriveRate = +((s.arriveDone / s.arriveTotal) * 100).toFixed(2);
+    const signRate = +((s.signDone / s.signTotal) * 100).toFixed(1);
+    return {
+      ...s,
+      kpi: +(Math.min(99.5, Math.max(70, s.kpi + APP_STATE.dateIndex * 0.4))).toFixed(1),
+      orders: Math.round(s.orders * shift),
+      pickupRate, handoverRate, arriveRate, signRate,
+      storeCount: 1,
+      title: s.name,
+      sub: '单店权限 · 仅本网点'
+    };
+  }
+  const sum = key => list.reduce((acc, x) => acc + x[key], 0);
+  const pickupDone = sum('pickupDone'), pickupTotal = sum('pickupTotal');
+  const handoverDone = sum('handoverDone'), handoverTotal = sum('handoverTotal');
+  const arriveDone = sum('arriveDone'), arriveTotal = sum('arriveTotal');
+  const signDone = sum('signDone'), signTotal = sum('signTotal');
+  const dist = { 不及格: 0, 一般: 0, 优秀: 0, 卓越: 0 };
+  list.forEach(x => { dist[x.status] = (dist[x.status] || 0) + 1; });
+  return {
+    id: 'MULTI',
+    title: list.length === STORES.length ? `我的 ${list.length} 个网点` : `已选 ${list.length} 个网点`,
+    sub: `多店权限 · ${list.length}个网点汇总`,
+    storeCount: list.length,
+    dist,
+    kpi: +(list.reduce((a, b) => a + b.kpi, 0) / list.length).toFixed(1),
+    orders: Math.round(sum('orders') * shift),
+    ordersYest: sum('ordersYest'),
+    ordersAvg: sum('ordersAvg'),
+    nonPlatOrders: sum('nonPlatOrders'),
+    nonPlatYest: sum('nonPlatYest'),
+    nonPlatAvg: sum('nonPlatAvg'),
+    pickupDone, pickupTotal,
+    pickupRate: +((pickupDone / pickupTotal) * 100).toFixed(1),
+    pickupTodayUn: sum('pickupTodayUn'), pickupTodayNoProb: sum('pickupTodayNoProb'),
+    pickup7dUn: sum('pickup7dUn'), pickup7dNoProb: sum('pickup7dNoProb'),
+    pickupUnassigned: sum('pickupUnassigned'), pickupAssigned: sum('pickupAssigned'),
+    handoverDone, handoverTotal,
+    handoverRate: +((handoverDone / handoverTotal) * 100).toFixed(1),
+    handoverNoScan: sum('handoverNoScan'), handoverNoDep: sum('handoverNoDep'),
+    pickupStaff: sum('pickupStaff'), pickupStaffLow: sum('pickupStaffLow'),
+    arriveDone, arriveTotal, arriveUn: sum('arriveUn'),
+    arriveRate: +((arriveDone / arriveTotal) * 100).toFixed(2),
+    signDone, signTotal, signUn: sum('signUn'),
+    signRate: +((signDone / signTotal) * 100).toFixed(1),
+    stayTotal: sum('stayTotal'), stay48h: sum('stay48h'), sla2: sum('sla2'), sla2Fine: 'RM 22.1',
+    deliverTotal: sum('deliverTotal'), deliverStaff: sum('deliverStaff'), deliverStaffLow: sum('deliverStaffLow'),
+    claimWarn: sum('claimWarn'), missedScan: sum('missedScan'),
+    platTicketWait: sum('platTicketWait'), platTicketEnd: sum('platTicketEnd'), plat1h: sum('plat1h'), plat12h: sum('plat12h'),
+    normTicketWait: sum('normTicketWait'), normTicketEnd: sum('normTicketEnd'), norm1h: sum('norm1h'), norm12h: sum('norm12h'),
+    spark: [0,1,2,3,4,5,6].map(i => list.reduce((a, b) => a + b.spark[i], 0))
+  };
+}
+
+function fmt(n) {
+  if (n === undefined || n === null || Number.isNaN(n)) return '0';
+  return Number(n).toLocaleString('zh-CN');
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+function copyText(txt, label = '已复制') {
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).catch(() => {});
+    } else {
+      const ta = document.createElement('textarea');
+      ta.value = txt;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+    }
+  } catch (e) {}
+  showToast(`${label}：${txt.length > 22 ? txt.slice(0, 22) + '...' : txt}`);
+}
+
+function getDateLabel() {
+  if (APP_STATE.dateGranularity === 'month') {
+    const months = ['2026-10', '2026-09', '2026-08', '2026-07'];
+    const idx = Math.max(0, Math.min(months.length - 1, -APP_STATE.dateIndex));
+    return months[idx];
+  }
+  const days = ['10-22 周三', '10-21 周二', '10-20 周一', '10-19 周日', '10-18 周六'];
+  const idx = Math.max(0, Math.min(days.length - 1, -APP_STATE.dateIndex));
+  return days[idx];
+}
+
+/* ======================== 4. SVG CHARTS ======================== */
+function svgSparkline(arr, color = '#E60012') {
+  if (!arr || !arr.length) return '';
+  const w = 88, h = 24, pad = 2;
+  const min = Math.min(...arr), max = Math.max(...arr);
+  const span = max - min || 1;
+  const pts = arr.map((v, i) => {
+    const x = pad + (i / (arr.length - 1)) * (w - pad * 2);
+    const y = h - pad - ((v - min) / span) * (h - pad * 2);
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  });
+  const area = `${pad},${h} ${pts.join(' ')} ${w - pad},${h}`;
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="display:block;overflow:visible;">
+    <polygon points="${area}" fill="${color}" fill-opacity="0.1"/>
+    <polyline points="${pts.join(' ')}" fill="none" stroke="${color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>`;
+}
+
+function svgLineChart(labels, seriesList, height = 140) {
+  const w = 330, h = height, padL = 34, padR = 12, padT = 16, padB = 24;
+  const allVals = seriesList.flatMap(s => s.data);
+  const min = Math.min(...allVals) * 0.85;
+  const max = Math.max(...allVals) * 1.1 || 100;
+  const span = max - min || 1;
+  const plotW = w - padL - padR, plotH = h - padT - padB;
+
+  let grid = '';
+  for (let i = 0; i <= 3; i++) {
+    const y = padT + (plotH * i) / 3;
+    const val = Math.round(max - (span * i) / 3);
+    grid += `<line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="#F1F2F5" stroke-width="1"/>
+      <text x="${padL - 5}" y="${y + 3}" font-size="9" fill="#9CA3AF" text-anchor="end">${val >= 1000 ? (val/1000).toFixed(1)+'k' : val}</text>`;
+  }
+  const xLabels = labels.map((lb, i) => {
+    const x = padL + (i / Math.max(1, labels.length - 1)) * plotW;
+    return `<text x="${x}" y="${h - 6}" font-size="9" fill="#9CA3AF" text-anchor="middle">${lb}</text>`;
+  }).join('');
+
+  const paths = seriesList.map(s => {
+    const pts = s.data.map((v, i) => {
+      const x = padL + (i / Math.max(1, s.data.length - 1)) * plotW;
+      const y = padT + plotH - ((v - min) / span) * plotH;
+      return { x, y, v };
+    });
+    const d = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+    const area = s.fill ? `<path d="${d} L${pts[pts.length-1].x},${padT+plotH} L${pts[0].x},${padT+plotH} Z" fill="${s.color}" fill-opacity="0.1"/>` : '';
+    const dots = pts.map(p => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="2.6" fill="#fff" stroke="${s.color}" stroke-width="1.6"/>`).join('');
+    return `${area}<path d="${d}" fill="none" stroke="${s.color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>${dots}`;
+  }).join('');
+
+  return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:${h}px;display:block;">${grid}${xLabels}${paths}</svg>`;
+}
+
+function svgDonut(segments, centerTop, centerBottom, size = 116) {
+  const r = 42, cx = size / 2, cy = size / 2, circ = 2 * Math.PI * r;
+  const total = segments.reduce((a, b) => a + b.value, 0) || 1;
+  let offset = 0;
+  const circles = segments.map(seg => {
+    const len = (seg.value / total) * circ;
+    const html = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${seg.color}" stroke-width="14" stroke-dasharray="${len.toFixed(1)} ${circ.toFixed(1)}" stroke-dashoffset="${(-offset).toFixed(1)}" transform="rotate(-90 ${cx} ${cy})"/>`;
+    offset += len;
+    return html;
+  }).join('');
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" style="flex-shrink:0;">
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#F3F4F6" stroke-width="14"/>
+    ${circles}
+    <text x="${cx}" y="${cy - 3}" text-anchor="middle" font-size="10" fill="#9CA3AF">${centerTop}</text>
+    <text x="${cx}" y="${cy + 14}" text-anchor="middle" font-size="13" font-weight="800" fill="#111827">${centerBottom}</text>
+  </svg>`;
+}
+
+/* ======================== 5. TOP HEADER & TABBAR ======================== */
+function renderTopHeader(showSearch = false) {
+  const d = getAggData();
+  const multi = isMultiView();
+  return `
+    <header class="top-header">
+      <button class="store-trigger" onclick="openStoreSwitcher()">
+        <div class="store-icon">${ico('store', 18)}</div>
+        <div class="store-meta">
+          <div class="store-name">${d.title}</div>
+          <div class="store-sub">${d.sub}</div>
+        </div>
+      </button>
+      <button class="store-pill" onclick="openStoreSwitcher()">
+        ${multi ? '切换网点' : '本网点'}
+        ${ico('chevD', 12)}
+      </button>
+    </header>
+    ${showSearch ? `
+    <div class="search-wrap">
+      <div class="search-box">
+        <span style="color:#9CA3AF;display:flex;">${ico('search', 16)}</span>
+        <input id="waybill-input" type="text" placeholder="输入运单号 / 手机号后四位查询" onkeydown="if(event.key==='Enter') searchWaybill(this.value)">
+        <button class="scan-btn" onclick="simulateScan()" title="扫码查询">${ico('scan', 18)}</button>
+      </div>
+    </div>` : ''}
+  `;
+}
+
+function renderTabbar() {
+  const unreadCount = APP_STATE.messages.filter(m => m.unread).length;
+  const tabs = [
+    { key: 'home', label: '首页', icon: 'home' },
+    { key: 'workbench', label: '工作台', icon: 'briefcase' },
+    { key: 'cockpit', label: '驾驶舱', icon: 'chart' },
+    { key: 'inbox', label: '收件箱', icon: 'bell', badge: unreadCount },
+    { key: 'mine', label: '我的', icon: 'user' }
+  ];
+  document.getElementById('tabbar').innerHTML = tabs.map(t => `
+    <button class="tab-btn ${APP_STATE.mainTab === t.key ? 'active' : ''}" onclick="switchMainTab('${t.key}')">
+      ${ico(t.icon, 20)}
+      <span>${t.label}</span>
+      ${t.badge ? `<span class="tab-dot">${t.badge}</span>` : ''}
+    </button>
+  `).join('');
+}
+
+/* ======================== 6. HOME TAB ======================== */
+function renderHome() {
+  const d = getAggData();
+  const multi = isMultiView();
+
+  // Top hero card: single = 网点指数, multi = 网点分布
+  const heroHtml = multi ? `
+    <div class="card">
+      <div class="sec-hd">
+        <div class="sec-title">网点分布</div>
+        <span class="sec-more num">共 ${d.storeCount} 个网点</span>
+      </div>
+      <div style="display:flex;align-items:baseline;gap:4px;margin-bottom:10px;">
+        <span class="num" style="font-size:28px;font-weight:800;">${d.storeCount}</span>
+        <span style="font-size:12px;color:var(--text-3);">个网点 · 均分 ${d.kpi}</span>
+      </div>
+      <div class="grid-4" style="margin-bottom:10px;">
+        <div class="stat-tile" style="text-align:center;background:#FEF2F2;">
+          <div class="stat-val red num" style="font-size:16px;">${d.dist['不及格'] || 0}</div>
+          <div style="font-size:11px;color:#991B1B;margin-top:2px;">不及格</div>
+        </div>
+        <div class="stat-tile" style="text-align:center;background:#FFFBEB;">
+          <div class="stat-val amber num" style="font-size:16px;">${d.dist['一般'] || 0}</div>
+          <div style="font-size:11px;color:#92400E;margin-top:2px;">一般</div>
+        </div>
+        <div class="stat-tile" style="text-align:center;background:#EFF6FF;">
+          <div class="stat-val blue num" style="font-size:16px;">${d.dist['优秀'] || 0}</div>
+          <div style="font-size:11px;color:#1E40AF;margin-top:2px;">优秀</div>
+        </div>
+        <div class="stat-tile" style="text-align:center;background:#ECFDF5;">
+          <div class="stat-val green num" style="font-size:16px;">${d.dist['卓越'] || 0}</div>
+          <div style="font-size:11px;color:#065F46;margin-top:2px;">卓越</div>
+        </div>
+      </div>
+      <div style="display:flex;height:7px;border-radius:999px;overflow:hidden;gap:2px;">
+        ${d.dist['不及格'] ? `<div style="flex:${d.dist['不及格']};background:#EF4444;"></div>` : ''}
+        ${d.dist['一般'] ? `<div style="flex:${d.dist['一般']};background:#F59E0B;"></div>` : ''}
+        ${d.dist['优秀'] ? `<div style="flex:${d.dist['优秀']};background:#3B82F6;"></div>` : ''}
+        ${d.dist['卓越'] ? `<div style="flex:${d.dist['卓越']};background:#10B981;"></div>` : ''}
+      </div>
+    </div>
+  ` : `
+    <div class="card card-hero" onclick="jumpToCockpit('kpi')" style="cursor:pointer;">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <span style="font-size:12px;color:var(--text-2);font-weight:600;">极兔网点指数</span>
+        <span class="badge badge-green">${d.status}</span>
+      </div>
+      <div style="display:flex;align-items:baseline;gap:4px;margin:4px 0 8px;">
+        <span class="num" style="font-size:34px;font-weight:800;letter-spacing:-1px;">${d.kpi}</span>
+        <span style="font-size:13px;color:var(--text-2);font-weight:600;">分</span>
+      </div>
+      <div class="pbar" style="margin-bottom:12px;"><div class="pbar-fill" style="width:${d.kpi}%"></div></div>
+      <div class="grid-3" style="border-top:1px solid rgba(230,0,18,0.08);padding-top:10px;">
+        <div>
+          <div style="font-size:11px;color:var(--text-3);">全国排名</div>
+          <div class="num" style="font-size:14px;font-weight:700;margin-top:2px;">${d.natRank}<span style="font-size:11px;color:var(--text-3);font-weight:400;"> / ${fmt(d.natTotal)}</span></div>
+        </div>
+        <div>
+          <div style="font-size:11px;color:var(--text-3);">不理想指标</div>
+          <div class="num" style="font-size:14px;font-weight:700;color:var(--brand);margin-top:2px;">${d.unqualified} <span style="font-size:11px;font-weight:400;">项</span></div>
+        </div>
+        <div>
+          <div style="font-size:11px;color:var(--text-3);">较上期</div>
+          <div class="num" style="font-size:14px;font-weight:700;color:${String(d.kpiDelta).startsWith('-') ? 'var(--brand)' : 'var(--green)'};margin-top:2px;">${d.kpiDelta} <span style="font-size:11px;font-weight:400;">分</span></div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  // Common functions
+  const funcsHtml = `
+    <div class="card">
+      <div class="sec-hd">
+        <div class="sec-title">常用功能</div>
+        <button class="sec-action" onclick="showToast('常用功能入口支持自定义排序（演示模式）')">编辑</button>
+      </div>
+      <div class="grid-4">
+        ${QUICK_FUNCS.map(f => `
+          <button class="func-item" onclick="handleQuickFunc('${f.id}')">
+            <div class="func-icon" style="background:${f.bg};color:${f.color};">${ico(f.icon, 20)}</div>
+            <span class="func-name">${f.name}</span>
+          </button>
+        `).join('')}
+      </div>
+    </div>
+  `;
+
+  // Risk Warning (single only)
+  const pendingAlerts = APP_STATE.alerts.filter(a => a.status !== 'done').length;
+  const riskHtml = !multi ? `
+    <div class="card">
+      <div class="sec-hd">
+        <div class="sec-title">风险预警</div>
+        <button class="sec-more" onclick="openSubpage('alertCenter', '预警中心', {filter:'all'})">
+          待处理 <strong style="color:var(--brand);margin:0 2px;">${pendingAlerts}条</strong> ${ico('chevR', 14)}
+        </button>
+      </div>
+      <div class="grid-2">
+        ${RISK_ITEMS.map(r => `
+          <button class="risk-card" onclick="openSubpage('alertCenter', '预警中心', {filter:'${r.id}'})">
+            <div class="risk-ico" style="background:${r.bg};color:${r.color};">${ico(r.icon, 19)}</div>
+            <div>
+              <div class="risk-num num">${r.count}</div>
+              <div class="risk-lbl">${r.title}</div>
+            </div>
+          </button>
+        `).join('')}
+      </div>
+    </div>
+  ` : '';
+
+  // Core Metrics (configurable 1~9)
+  const metricsHtml = `
+    <div class="card">
+      <div class="sec-hd">
+        <div class="sec-title">关注指标</div>
+        <button style="color:var(--text-2);display:flex;align-items:center;gap:4px;font-size:12px;" onclick="openMetricConfig()">
+          ${ico('sliders', 16)}
+        </button>
+      </div>
+      <div class="grid-2">
+        ${APP_STATE.homeMetrics.map(key => {
+          const m = ALL_METRICS.find(x => x.key === key);
+          if (!m) return '';
+          let valStr = '', extra = '';
+          if (m.type === 'rate') {
+            const v = d[m.key];
+            valStr = `${v}%`;
+            extra = `<div class="pbar"><div class="pbar-fill ${v >= 85 ? 'green' : ''}" style="width:${Math.min(100, v)}%"></div></div>`;
+          } else if (m.type === 'warn') {
+            valStr = fmt(d[m.key]);
+            extra = `<div style="font-size:11px;color:var(--brand);font-weight:600;">今日实时预警</div>`;
+          } else {
+            valStr = fmt(d[m.key]);
+            extra = svgSparkline(d.spark.map(v => Math.round(v * (d[m.key] / (d.orders || 1)))), '#E60012');
+          }
+          return `
+            <button class="metric-card" onclick="jumpToCockpit('${m.targetTab}')">
+              <div class="metric-top">
+                <span>${m.label}</span>
+                <span style="color:#D1D5DB;">${ico('chevR', 13)}</span>
+              </div>
+              <div class="metric-num num ${m.type === 'warn' ? 'red' : ''}">${valStr}</div>
+              ${extra}
+            </button>
+          `;
+        }).join('')}
+      </div>
+    </div>
+  `;
+
+  // Multi-store Ranking Card
+  const rankTabs = [
+    { key: 'kpi', label: 'KPI', unit: '分' },
+    { key: 'orders', label: '订单量', unit: '' },
+    { key: 'pickupDone', label: '揽收量', unit: '' },
+    { key: 'handoverDone', label: '发件量', unit: '' },
+    { key: 'arriveDone', label: '到件量', unit: '' },
+    { key: 'signDone', label: '签收量', unit: '' },
+    { key: 'pickupRate', label: '揽收进度', unit: '%' },
+    { key: 'signRate', label: '签收进度', unit: '%' },
+    { key: 'claimWarn', label: '理赔预警', unit: '件' }
+  ];
+  const curRankTab = rankTabs.find(t => t.key === APP_STATE.homeRankMetric) || rankTabs[0];
+  let rankHtml = '';
+  if (multi) {
+    const activeList = getActiveStores().map(s => ({
+      ...s,
+      pickupRate: +((s.pickupDone / s.pickupTotal) * 100).toFixed(1),
+      signRate: +((s.signDone / s.signTotal) * 100).toFixed(1)
+    })).sort((a, b) => b[curRankTab.key] - a[curRankTab.key]);
+    const maxVal = Math.max(...activeList.map(s => s[curRankTab.key])) || 1;
+    const shown = APP_STATE.homeRankExpanded ? activeList : activeList.slice(0, 5);
+    rankHtml = `
+      <div class="card">
+        <div class="sec-hd">
+          <div class="sec-title">网点对比排行</div>
+          <span class="sec-more">点击网点进单店</span>
+        </div>
+        <div class="chip-row">
+          ${rankTabs.map(t => `<button class="chip ${t.key === curRankTab.key ? 'active' : ''}" onclick="APP_STATE.homeRankMetric='${t.key}';renderApp()">${t.label}</button>`).join('')}
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          ${shown.map((s, idx) => {
+            const val = s[curRankTab.key];
+            const pct = Math.max(12, Math.round((val / maxVal) * 100));
+            return `
+              <button style="display:flex;align-items:center;gap:10px;text-align:left;width:100%;" onclick="selectSingleStore('${s.id}')">
+                <span class="num" style="width:20px;height:20px;border-radius:6px;background:${idx<3 ? (idx===0?'#FEF3C7':idx===1?'#F3F4F6':'#FFEDD5') : '#F8F9FB'};color:${idx===0?'#D97706':idx===2?'#C2410C':'#4B5563'};font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;">${idx+1}</span>
+                <div style="flex:1;min-width:0;">
+                  <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;">
+                    <span style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${s.name.replace('上海','')}</span>
+                    <span class="num" style="font-weight:700;color:var(--text-1);">${fmt(val)}${curRankTab.unit}</span>
+                  </div>
+                  <div class="pbar" style="height:5px;"><div class="pbar-fill ${idx===0?'green':idx<3?'blue':''}" style="width:${pct}%"></div></div>
+                </div>
+              </button>
+            `;
+          }).join('')}
+        </div>
+        ${activeList.length > 5 ? `
+          <button style="width:100%;margin-top:12px;padding-top:10px;border-top:1px solid var(--border);font-size:12px;color:var(--text-2);font-weight:600;" onclick="APP_STATE.homeRankExpanded=!APP_STATE.homeRankExpanded;renderApp()">
+            ${APP_STATE.homeRankExpanded ? '收起列表' : `查看全部 (${activeList.length}个网点)`}
+          </button>
+        ` : ''}
+      </div>
+    `;
+  }
+
+  return `
+    ${renderTopHeader(true)}
+    <div class="page-scroll">
+      ${heroHtml}
+      ${funcsHtml}
+      ${riskHtml}
+      ${metricsHtml}
+      ${rankHtml}
+      <button style="width:100%;padding:11px;border-radius:12px;background:#fff;border:1px dashed #D1D5DB;color:var(--text-2);font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px;" onclick="openMetricConfig()">
+        ${ico('sliders', 14)} 编辑首页关注指标
+      </button>
+    </div>
+  `;
+}
+
+/* ======================== 7. WORKBENCH TAB ======================== */
+function renderWorkbench() {
+  const groups = [
+    {
+      key: 'ops', title: '运营中心',
+      items: [
+        { name: '订单分析', bg: '#FFF1F2', color: '#E60012', icon: 'chart', action: () => openSubpage('orderAnalysis', '订单分析') },
+        { name: '网点形象', bg: '#F3F4F6', color: '#6B7280', icon: 'store', action: () => showToast('网点形象评分：96分（达标）') },
+        { name: '业务量分析', bg: '#FFFBEB', color: '#D97706', icon: 'cube', action: () => openSubpage('volumeDetail', '业务量详情', { tab: 'pickup' }) },
+        { name: '收件得分', bg: '#EFF6FF', color: '#2563EB', icon: 'shield', action: () => showToast('本月收件得分：38.0 / 40分') },
+        { name: '离职审核', bg: '#EFF6FF', color: '#1D4ED8', icon: 'users', action: () => showToast('当前待审批离职申请：0 条') }
+      ]
+    },
+    {
+      key: 'handle', title: '操作中心',
+      items: [
+        { name: '签组管理新', bg: '#EFF6FF', color: '#2563EB', icon: 'ticket', action: () => showToast('已打开签组管理（新版），当前活跃签组 6 个') },
+        { name: '签组管理', bg: '#F3F4F6', color: '#6B7280', icon: 'briefcase', action: () => showToast('历史签组记录查询') },
+        { name: '快件流向', bg: '#EFF6FF', color: '#2563EB', icon: 'map', action: () => showToast('今日华东流向占比 68.4%，华南 14.2%') }
+      ]
+    },
+    {
+      key: 'crm', title: '客户管理',
+      items: [
+        { name: 'VIP客户线索', bg: '#FFFBEB', color: '#D97706', icon: 'user', action: () => showToast('本月跟进 VIP 客户线索 12 条，已转化 4 家') },
+        { name: '拜访日程任务', bg: '#FFF1F2', color: '#E60012', icon: 'clock', action: () => showToast('今日待完成客户拜访任务 2 项') }
+      ]
+    }
+  ];
+  window.__wbActions = {};
+  groups.forEach(g => g.items.forEach((it, i) => { window.__wbActions[`${g.key}_${i}`] = it.action; }));
+
+  return `
+    <header class="top-header" style="justify-content:center;">
+      <div style="font-size:16px;font-weight:700;">工作台</div>
+    </header>
+    <div class="page-scroll">
+      <button class="card" style="width:100%;display:flex;align-items:center;justify-content:space-between;padding:12px 14px;" onclick="openUnauthModal()">
+        <span style="font-size:14px;font-weight:700;">未授权应用查看</span>
+        <span style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-3);">
+          <span style="background:var(--brand);color:#fff;width:18px;height:18px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;">7</span>
+          去查看 ${ico('chevR', 14)}
+        </span>
+      </button>
+
+      <div class="chip-row">
+        ${groups.map(g => `<button class="chip ${APP_STATE.workbenchGroup===g.key?'active':''}" onclick="APP_STATE.workbenchGroup='${g.key}';renderApp();document.getElementById('wb-${g.key}')?.scrollIntoView({behavior:'smooth'})">${g.title}</button>`).join('')}
+      </div>
+
+      ${groups.map(g => `
+        <div class="card" id="wb-${g.key}">
+          <div class="sec-hd"><div class="sec-title">${g.title}</div></div>
+          <div class="grid-4">
+            ${g.items.map((it, i) => `
+              <button class="func-item" onclick="window.__wbActions['${g.key}_${i}']()">
+                <div class="func-icon" style="background:${it.bg};color:${it.color};">${ico(it.icon, 20)}</div>
+                <span class="func-name">${it.name}</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+/* ======================== 8. COCKPIT TAB ======================== */
+function renderCockpit() {
+  const visibleTabs = APP_STATE.cockpitTabs.filter(t => t.visible);
+  if (!visibleTabs.some(t => t.key === APP_STATE.cockpitTab)) {
+    APP_STATE.cockpitTab = visibleTabs[0].key;
+  }
+  let body = '';
+  switch (APP_STATE.cockpitTab) {
+    case 'kpi': body = renderCockpitKPI(); break;
+    case 'pickup': body = renderCockpitPickup(); break;
+    case 'delivery': body = renderCockpitDelivery(); break;
+    case 'finance': body = renderCockpitFinance(); break;
+    case 'cs': body = renderCockpitCS(); break;
+    case 'indicator': body = renderCockpitIndicator(); break;
+  }
+  return `
+    ${renderTopHeader(false)}
+    <div class="subtab-bar">
+      <div class="subtab-scroll">
+        ${visibleTabs.map(t => `
+          <button class="subtab-btn ${APP_STATE.cockpitTab === t.key ? 'active' : ''}" onclick="APP_STATE.cockpitTab='${t.key}';renderApp()">${t.label}</button>
+        `).join('')}
+      </div>
+      <button class="subtab-gear" onclick="openCockpitTabConfig()" title="配置驾驶舱Tab">${ico('gear', 16)}</button>
+    </div>
+    <div class="page-scroll">${body}</div>
+  `;
+}
+
+function renderDateStrip() {
+  return `
+    <div class="date-strip">
+      <div class="seg-ctrl">
+        <button class="seg-btn ${APP_STATE.dateGranularity==='day'?'active':''}" onclick="APP_STATE.dateGranularity='day';APP_STATE.dateIndex=0;renderApp()">按日</button>
+        <button class="seg-btn ${APP_STATE.dateGranularity==='month'?'active':''}" onclick="APP_STATE.dateGranularity='month';APP_STATE.dateIndex=0;renderApp()">按月</button>
+      </div>
+      <div class="date-picker-pill">
+        <button class="date-arrow" onclick="APP_STATE.dateIndex=Math.max(-4,APP_STATE.dateIndex-1);renderApp()">&lt;</button>
+        <span class="num">${getDateLabel()}</span>
+        <button class="date-arrow" onclick="APP_STATE.dateIndex=Math.min(0,APP_STATE.dateIndex+1);renderApp()">&gt;</button>
+      </div>
+    </div>
+  `;
+}
+
+function renderCockpitKPI() {
+  const d = getAggData();
+  const multi = isMultiView();
+  if (multi) {
+    const list = getActiveStores().slice().sort((a, b) => b.kpi - a.kpi);
+    return `
+      ${renderDateStrip()}
+      <div class="card">
+        <div class="sec-hd"><div class="sec-title">网点数量与状态分布</div></div>
+        <div style="display:flex;align-items:baseline;gap:4px;margin-bottom:10px;">
+          <span class="num" style="font-size:28px;font-weight:800;">${d.storeCount}</span>
+          <span style="font-size:12px;color:var(--text-3);">个网点</span>
+        </div>
+        <div class="grid-4" style="margin-bottom:10px;">
+          <div class="stat-tile" style="text-align:center;background:#FEF2F2;"><div class="stat-val red num">${d.dist['不及格']||0}</div><div style="font-size:11px;color:#991B1B;">不及格</div></div>
+          <div class="stat-tile" style="text-align:center;background:#FFFBEB;"><div class="stat-val amber num">${d.dist['一般']||0}</div><div style="font-size:11px;color:#92400E;">一般</div></div>
+          <div class="stat-tile" style="text-align:center;background:#EFF6FF;"><div class="stat-val blue num">${d.dist['优秀']||0}</div><div style="font-size:11px;color:#1E40AF;">优秀</div></div>
+          <div class="stat-tile" style="text-align:center;background:#ECFDF5;"><div class="stat-val green num">${d.dist['卓越']||0}</div><div style="font-size:11px;color:#065F46;">卓越</div></div>
+        </div>
+        <div style="display:flex;height:7px;border-radius:999px;overflow:hidden;gap:2px;">
+          ${d.dist['一般'] ? `<div style="flex:${d.dist['一般']};background:#F59E0B;"></div>` : ''}
+          ${d.dist['优秀'] ? `<div style="flex:${d.dist['优秀']};background:#3B82F6;"></div>` : ''}
+          ${d.dist['卓越'] ? `<div style="flex:${d.dist['卓越']};background:#10B981;"></div>` : ''}
+        </div>
+      </div>
+      <div class="card">
+        <div class="sec-hd">
+          <div class="sec-title">网点指数明细</div>
+          <span class="sec-more">上海代理区</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          ${list.map((s, idx) => `
+            <button style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:#F8F9FB;border-radius:10px;width:100%;" onclick="selectSingleStore('${s.id}')">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <span class="num" style="width:22px;height:22px;border-radius:50%;background:${idx===0?'#F59E0B':idx===1?'#9CA3AF':idx===2?'#D97706':'#E5E7EB'};color:${idx<3?'#fff':'#4B5563'};font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;">${idx+1}</span>
+                <div style="text-align:left;">
+                  <div style="font-size:13px;font-weight:700;">${s.name}</div>
+                  <div style="font-size:11px;color:var(--text-3);">${s.id} · ${s.status}</div>
+                </div>
+              </div>
+              <span class="num" style="font-size:15px;font-weight:800;color:var(--text-1);">${s.kpi}分</span>
+            </button>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  // Single-store KPI
+  const categories = [
+    {
+      key: 'market', name: '网络市场类', score: 38, total: 40, color: '#10B981', bg: '#ECFDF5',
+      items: [
+        { name: '三段码准确率', val: '93.7%', score: '5.9/6', target: '95%', chal: '98%', pass: false, pct: 93.7 },
+        { name: 'APP用户绑定快递员数量', val: '89.9%', score: '5.6/6', target: '97%', chal: '99%', pass: false, pct: 89.9 },
+        { name: '非电商收件占比', val: '96.4%', score: '6.0/6', target: '95%', chal: '98%', pass: true, pct: 96.4 },
+        { name: '星级快递员高星占比', val: '89.9%', score: '5.6/6', target: '97%', chal: '99%', pass: false, pct: 89.9 }
+      ]
+    },
+    {
+      key: 'qc', name: '质控客服类', score: 22.8, total: 25, color: '#2563EB', bg: '#EFF6FF',
+      items: [
+        { name: '24H普通工单解决率', val: '96.5%', score: '8.0/8', target: '95%', chal: '98%', pass: true, pct: 96.5 },
+        { name: '1H工单响应率', val: '98.8%', score: '7.8/8', target: '98%', chal: '99.5%', pass: true, pct: 98.8 },
+        { name: '实际揽收及时率', val: '94.2%', score: '7.0/9', target: '95%', chal: '98%', pass: false, pct: 94.2 }
+      ]
+    },
+    {
+      key: 'fin', name: '财务类', score: 21.6, total: 25, color: '#D97706', bg: '#FFFBEB',
+      items: [
+        { name: 'COD回款及时率', val: '98.3%', score: '12.0/12', target: '98%', chal: '99.5%', pass: true, pct: 98.3 },
+        { name: '预付款余额健康度', val: '92.0%', score: '9.6/13', target: '95%', chal: '99%', pass: false, pct: 92.0 }
+      ]
+    },
+    {
+      key: 'brand', name: '品牌类', score: 19.5, total: 20, color: '#E60012', bg: '#FFF1F2',
+      items: [
+        { name: '网点形象合规率', val: '100%', score: '10.0/10', target: '100%', chal: '100%', pass: true, pct: 100 },
+        { name: '排班吻合率', val: '96.2%', score: '9.5/10', target: '95%', chal: '98%', pass: true, pct: 96.2 }
+      ]
+    }
+  ];
+
+  const top5 = STORES.slice().sort((a, b) => b.kpi - a.kpi).slice(0, 5);
+
+  return `
+    ${renderDateStrip()}
+    <div class="card card-hero">
+      <div style="font-size:12px;color:var(--text-2);font-weight:600;">网点综合指数</div>
+      <div style="display:flex;align-items:baseline;gap:4px;margin:4px 0 8px;">
+        <span class="num" style="font-size:34px;font-weight:800;">${d.kpi}</span>
+        <span style="font-size:13px;color:var(--text-2);font-weight:600;">分</span>
+      </div>
+      <div class="pbar" style="margin-bottom:12px;"><div class="pbar-fill" style="width:${d.kpi}%"></div></div>
+      <div class="grid-3" style="gap:10px;border-top:1px solid rgba(230,0,18,0.08);padding-top:10px;">
+        <div><div style="font-size:11px;color:var(--text-3);">区域排名</div><div class="num" style="font-size:13px;font-weight:700;">第 ${d.regRank} <span style="font-size:10px;color:var(--text-3);">/${d.regTotal}</span></div></div>
+        <div><div style="font-size:11px;color:var(--text-3);">全国排名</div><div class="num" style="font-size:13px;font-weight:700;">第 ${d.natRank} <span style="font-size:10px;color:var(--text-3);">/${fmt(d.natTotal)}</span></div></div>
+        <div><div style="font-size:11px;color:var(--text-3);">不理想指标</div><div class="num" style="font-size:13px;font-weight:700;color:var(--brand);">${d.unqualified} 项</div></div>
+        <div><div style="font-size:11px;color:var(--text-3);">距区域第一名</div><div class="num" style="font-size:13px;font-weight:700;">${d.gapReg1} 分</div></div>
+        <div><div style="font-size:11px;color:var(--text-3);">距全国第一名</div><div class="num" style="font-size:13px;font-weight:700;">${d.gapNat1} 分</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-hd"><div class="sec-title">指数得分明细</div><span class="sec-more">点击展开大类</span></div>
+      ${categories.map(c => {
+        const open = !!APP_STATE.kpiAccordionOpen[c.key];
+        return `
+          <div class="acc-item" style="background:${c.bg};border-color:transparent;">
+            <button class="acc-hd" onclick="APP_STATE.kpiAccordionOpen['${c.key}']=!APP_STATE.kpiAccordionOpen['${c.key}'];renderApp()">
+              <span style="display:flex;align-items:center;gap:6px;">
+                <span style="width:3px;height:12px;border-radius:2px;background:${c.color};"></span>
+                ${c.name}
+              </span>
+              <span style="display:flex;align-items:center;gap:8px;">
+                <span class="num" style="color:${c.color};font-weight:800;">${c.score} <span style="color:var(--text-3);font-weight:500;font-size:11px;">/ ${c.total}分</span></span>
+                <span style="transform:rotate(${open ? 180 : 0}deg);transition:transform 0.2s;display:flex;color:var(--text-3);">${ico('chevD', 14)}</span>
+              </span>
+            </button>
+            ${open ? `
+              <div class="acc-body">
+                ${c.items.map(it => `
+                  <div class="acc-metric">
+                    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+                      <span style="font-size:12px;font-weight:700;">${it.name}</span>
+                      <span class="badge ${it.pass ? 'badge-green' : 'badge-red'}">${it.pass ? '达标' : '未达标'}</span>
+                    </div>
+                    <div class="pbar" style="height:5px;margin-bottom:8px;"><div class="pbar-fill ${it.pass ? 'green' : ''}" style="width:${it.pct}%;background:${c.color};"></div></div>
+                    <div class="grid-4" style="font-size:11px;">
+                      <div><div style="color:var(--text-3);">达成值</div><div class="num" style="font-weight:700;">${it.val}</div></div>
+                      <div><div style="color:var(--text-3);">得分</div><div class="num" style="font-weight:700;color:${c.color};">${it.score}</div></div>
+                      <div><div style="color:var(--text-3);">目标值</div><div class="num" style="font-weight:600;">${it.target}</div></div>
+                      <div><div style="color:var(--text-3);">挑战值</div><div class="num" style="color:var(--text-3);">${it.chal}</div></div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('')}
+    </div>
+
+    <div class="card">
+      <div class="sec-hd"><div class="sec-title">指数排行</div><span class="sec-more">上海代理区 TOP5</span></div>
+      <div style="display:flex;flex-direction:column;gap:7px;">
+        ${top5.map((s, idx) => {
+          const isSelf = s.id === d.id;
+          const diff = (s.kpi - d.kpi).toFixed(1);
+          return `
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:9px 10px;border-radius:10px;background:${isSelf ? '#FFF1F2' : '#F8F9FB'};border:${isSelf ? '1px solid #FECDD3' : '1px solid transparent'};">
+              <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+                <span class="num" style="width:20px;height:20px;border-radius:50%;background:${idx===0?'#F59E0B':idx===1?'#9CA3AF':idx===2?'#D97706':'#E5E7EB'};color:${idx<3?'#fff':'#4B5563'};font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;">${idx+1}</span>
+                <span style="font-size:12px;font-weight:${isSelf?700:600};color:${isSelf?'var(--brand)':'var(--text-1)'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${s.name}</span>
+                ${isSelf ? `<span class="badge badge-red">本网点</span>` : ''}
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+                <span class="num" style="font-size:11px;font-weight:600;color:${isSelf ? 'var(--brand)' : (Number(diff)>=0 ? 'var(--green)' : 'var(--brand)')};">${isSelf ? '基准' : (Number(diff)>0 ? '+'+diff : diff)}</span>
+                <span class="num" style="font-size:13px;font-weight:800;">${s.kpi}分</span>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    </div>
+
+    <div class="card" onclick="openSubpage('staffRank', '业务员排行榜')" style="cursor:pointer;">
+      <div class="sec-hd">
+        <div class="sec-title">星级业务员</div>
+        <span class="sec-more">业务员明细 ${ico('chevR', 14)}</span>
+      </div>
+      <div class="grid-2" style="margin-bottom:10px;">
+        <div class="stat-tile" style="display:flex;align-items:center;gap:10px;">
+          <div style="width:36px;height:36px;border-radius:10px;background:#FFF1F2;color:var(--brand);display:flex;align-items:center;justify-content:center;">${ico('users', 18)}</div>
+          <div><div style="font-size:11px;color:var(--text-3);">业务员人数</div><div class="num" style="font-size:19px;font-weight:800;">36</div></div>
+        </div>
+        <div class="stat-tile" style="display:flex;align-items:center;gap:10px;">
+          <div style="width:36px;height:36px;border-radius:10px;background:#FFFBEB;color:#D97706;display:flex;align-items:center;justify-content:center;">${ico('shield', 18)}</div>
+          <div><div style="font-size:11px;color:var(--text-3);">星级总人数</div><div class="num" style="font-size:19px;font-weight:800;">29</div></div>
+        </div>
+      </div>
+      <div class="grid-5" style="background:#F8F9FB;border-radius:10px;padding:10px 6px;text-align:center;">
+        ${[['一星',3],['二星',6],['三星',8],['四星',7],['五星',5]].map(([lb, num]) => `
+          <div><div style="font-size:11px;color:var(--text-3);">${lb}</div><div class="num" style="font-size:15px;font-weight:800;margin-top:2px;">${num}</div></div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function renderCockpitPickup() {
+  const d = getAggData();
+  const multi = isMultiView();
+  const effStaff = APP_STATE.excludeLowPickup ? Math.max(1, d.pickupStaff - d.pickupStaffLow) : d.pickupStaff;
+  const effAvg = Math.round(d.pickupDone / effStaff);
+
+  return `
+    <div class="card" onclick="${multi ? "showToast('多店视角暂不支持订单分析明细下钻')" : "openSubpage('orderAnalysis','订单分析')"}" style="cursor:pointer;">
+      <div class="sec-hd">
+        <div class="sec-title">订单分析</div>
+        <span class="sec-more">今日实时 ${!multi ? ico('chevR', 13) : ''}</span>
+      </div>
+      <div class="grid-2">
+        <div class="stat-tile">
+          <div class="stat-lbl">今日订单量</div>
+          <div class="stat-val num" style="font-size:21px;">${fmt(d.orders)}</div>
+          <div style="font-size:11px;color:var(--text-3);margin-top:4px;">昨日 <strong style="color:var(--text-2);">${fmt(d.ordersYest)}</strong> · 月均 ${fmt(d.ordersAvg)}</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-lbl">非平台单量</div>
+          <div class="stat-val num" style="font-size:21px;">${fmt(d.nonPlatOrders)}</div>
+          <div style="font-size:11px;color:var(--text-3);margin-top:4px;">昨日 <strong style="color:var(--text-2);">${fmt(d.nonPlatYest)}</strong> · 月均 ${fmt(d.nonPlatAvg)}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-hd" onclick="openSubpage('pickupDetail','揽收进度详情')" style="cursor:pointer;">
+        <div class="sec-title">揽收进度</div>
+        <span class="sec-more">更新时间 16:30 ${ico('chevR', 13)}</span>
+      </div>
+      <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:6px;" onclick="openSubpage('pickupDetail','揽收进度详情')">
+        <span class="num" style="font-size:28px;font-weight:800;">${d.pickupRate}<span style="font-size:14px;font-weight:600;margin-left:2px;">%</span></span>
+        <span style="font-size:11px;color:var(--text-3);">点击查看明细 &gt;</span>
+      </div>
+      <div class="pbar" style="margin-bottom:12px;"><div class="pbar-fill" style="width:${d.pickupRate}%"></div></div>
+      <div class="grid-3" style="margin-bottom:10px;text-align:center;">
+        <div class="stat-tile"><div class="stat-val num">${fmt(d.pickupTotal)}</div><div style="font-size:11px;color:var(--text-3);">应揽收量</div></div>
+        <div class="stat-tile clickable" onclick="${multi ? "showToast('多店视角不支持业务量详情下钻')" : "openSubpage('volumeDetail','业务量详情',{tab:'pickup'})"}">
+          <div class="stat-val num">${fmt(d.pickupDone)}</div>
+          <div style="font-size:11px;color:var(--text-3);">已揽收量 ${!multi ? '&gt;' : ''}</div>
+        </div>
+        <div class="stat-tile clickable" onclick="openSubpage('pickupDetail','揽收进度详情')">
+          <div class="stat-val red num">${fmt(d.pickupTotal - d.pickupDone)}</div>
+          <div style="font-size:11px;color:var(--brand);">未揽收量 &gt;</div>
+        </div>
+      </div>
+      <div style="background:#F8F9FB;border-radius:10px;padding:10px;font-size:11px;color:var(--text-2);" onclick="openSubpage('pickupDetail','揽收进度详情')">
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+          <span>未揽收量拆分</span><span class="num" style="color:var(--text-3);">共 ${fmt(d.pickupTotal - d.pickupDone)} 单</span>
+        </div>
+        <div class="grid-2" style="gap:6px;">
+          <div><strong class="num" style="color:var(--brand);font-size:13px;">${fmt(d.pickupTodayUn)}</strong> 今日未揽<br><span style="color:var(--text-3);">无问题件 ${fmt(d.pickupTodayNoProb)} 件</span></div>
+          <div><strong class="num" style="font-size:13px;">${fmt(d.pickup7dUn)}</strong> 近7日未揽<br><span style="color:var(--text-3);">无问题件 ${fmt(d.pickup7dNoProb)} 件</span></div>
+          <div><strong class="num" style="color:var(--brand);">${fmt(d.pickupUnassigned)}</strong> 未调派业务员</div>
+          <div><strong class="num">${fmt(d.pickupAssigned)}</strong> 已调派业务员</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" onclick="openSubpage('handoverDetail','交件进度详情')" style="cursor:pointer;">
+      <div class="sec-hd">
+        <div class="sec-title">交件进度</div>
+        <span class="sec-more">更新时间 16:30 ${ico('chevR', 13)}</span>
+      </div>
+      <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:6px;">
+        <span class="num" style="font-size:28px;font-weight:800;">${d.handoverRate}<span style="font-size:14px;font-weight:600;margin-left:2px;">%</span></span>
+        <span style="font-size:11px;color:var(--text-3);">交件明细 &gt;</span>
+      </div>
+      <div class="pbar" style="margin-bottom:12px;"><div class="pbar-fill" style="width:${d.handoverRate}%"></div></div>
+      <div class="grid-3" style="margin-bottom:10px;text-align:center;">
+        <div class="stat-tile"><div class="stat-val num">${fmt(d.handoverTotal)}</div><div style="font-size:11px;color:var(--text-3);">应发件量</div></div>
+        <div class="stat-tile"><div class="stat-val num">${fmt(d.handoverDone)}</div><div style="font-size:11px;color:var(--text-3);">已发件量</div></div>
+        <div class="stat-tile"><div class="stat-val red num">${fmt(d.handoverTotal - d.handoverDone)}</div><div style="font-size:11px;color:var(--brand);">未发件量</div></div>
+      </div>
+      <div class="grid-2" style="margin-bottom:${multi?0:10}px;">
+        <div class="stat-tile" style="background:#FEF2F2;"><div class="stat-val red num" style="font-size:15px;">${fmt(d.handoverNoScan)}</div><div style="font-size:11px;color:var(--text-2);">未发件扫描</div></div>
+        <div class="stat-tile" style="background:#FFFBEB;"><div class="stat-val amber num" style="font-size:15px;">${fmt(d.handoverNoDep)}</div><div style="font-size:11px;color:var(--text-2);">已发件未发车</div></div>
+      </div>
+      ${!multi ? `
+      <div class="grid-3" style="text-align:center;">
+        <div class="stat-tile" style="background:#ECFDF5;"><div class="stat-val green num" style="font-size:16px;">${d.vehDepDone}</div><div style="font-size:11px;color:var(--text-2);">已发车</div></div>
+        <div class="stat-tile" style="background:#EFF6FF;"><div class="stat-val blue num" style="font-size:16px;">${d.vehDepWait}</div><div style="font-size:11px;color:var(--text-2);">未发车</div></div>
+        <div class="stat-tile"><div class="stat-val num" style="font-size:16px;">${d.vehNextDep}</div><div style="font-size:11px;color:var(--text-3);">下一班次发车</div></div>
+      </div>` : ''}
+    </div>
+
+    <div class="card">
+      <div class="sec-hd" onclick="${multi ? "showToast('多店视角不支持效能明细下钻')" : "openSubpage('efficiencyDetail','效能详情',{tab:'pickup'})"}" style="cursor:pointer;">
+        <div class="sec-title">收件效能</div>
+        <span class="sec-more">今日实时 ${!multi ? ico('chevR', 13) : ''}</span>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+        <div>
+          <div style="display:flex;align-items:baseline;gap:6px;">
+            <span class="num" style="font-size:26px;font-weight:800;color:var(--brand);">${effAvg}</span>
+            <span style="font-size:12px;color:var(--text-3);">票/人</span>
+            <span class="badge badge-green">+4.4%</span>
+          </div>
+          <div style="font-size:11px;color:var(--text-3);margin-top:2px;">人均揽收效能（对比昨日）</div>
+        </div>
+        <div style="display:flex;gap:14px;text-align:right;">
+          <div><div class="num" style="font-size:15px;font-weight:700;">${fmt(d.pickupDone)}</div><div style="font-size:11px;color:var(--text-3);">揽收件数</div></div>
+          <div><div class="num" style="font-size:15px;font-weight:700;">${effStaff}</div><div style="font-size:11px;color:var(--text-3);">揽收人数</div></div>
+        </div>
+      </div>
+      <div style="border-top:1px solid var(--border);padding-top:10px;">
+        <div class="switch-wrap" onclick="APP_STATE.excludeLowPickup=!APP_STATE.excludeLowPickup;renderApp()">
+          <div class="switch ${APP_STATE.excludeLowPickup?'on':''}"></div>
+          <span>剔除 10 票/人以下业务员</span>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderCockpitDelivery() {
+  const d = getAggData();
+  const multi = isMultiView();
+  const effStaff = APP_STATE.excludeLowDeliver ? Math.max(1, d.deliverStaff - d.deliverStaffLow) : d.deliverStaff;
+  const effAvg = Math.round(d.deliverTotal / effStaff);
+
+  return `
+    <div class="card">
+      <div class="sec-hd">
+        <div class="sec-title">到派签进度</div>
+        <span class="sec-more">更新时间 13:00</span>
+      </div>
+      <div style="font-size:12px;font-weight:700;color:var(--text-2);margin-bottom:8px;">到件进度</div>
+      <div class="grid-3" style="margin-bottom:${multi?12:8}px;">
+        <div class="stat-tile"><div class="stat-lbl">到件进度</div><div class="stat-val num" style="font-size:16px;">${d.arriveRate}%</div></div>
+        <div class="stat-tile clickable" onclick="openSubpage('arriveDetail','到件进度详情')">
+          <div class="stat-lbl" style="color:var(--brand);">未到件量 &gt;</div>
+          <div class="stat-val red num" style="font-size:16px;">${fmt(d.arriveUn)}</div>
+        </div>
+        <div class="stat-tile"><div class="stat-lbl">应到件量</div><div class="stat-val num" style="font-size:16px;">${fmt(d.arriveTotal)}</div></div>
+      </div>
+      ${!multi ? `
+      <div class="grid-3" style="text-align:center;margin-bottom:14px;">
+        <div class="stat-tile" style="background:#ECFDF5;"><div class="stat-val green num" style="font-size:15px;">${d.vehArrDone}</div><div style="font-size:11px;color:var(--text-2);">已到达</div></div>
+        <div class="stat-tile" style="background:#EFF6FF;"><div class="stat-val blue num" style="font-size:15px;">${d.vehArrWait}</div><div style="font-size:11px;color:var(--text-2);">未到达</div></div>
+        <div class="stat-tile"><div class="stat-val num" style="font-size:15px;">${d.vehNextArr}</div><div style="font-size:11px;color:var(--text-3);">下一班次到达</div></div>
+      </div>` : ''}
+
+      <div style="font-size:12px;font-weight:700;color:var(--text-2);margin-bottom:8px;">清仓进度</div>
+      <div class="grid-2" style="margin-bottom:14px;">
+        ${[['今日到件', d.arriveTotal, 412, 1280, 5720], ['历史到件未签', Math.round(d.arriveTotal*0.18), 98, 245, 1980]].map(([t, tot, a, b, c]) => `
+          <div class="stat-tile">
+            <div style="font-size:11px;color:var(--text-3);">${t}</div>
+            <div class="num" style="font-size:16px;font-weight:800;margin:2px 0 6px;">${fmt(tot)}</div>
+            <div style="display:flex;height:5px;border-radius:999px;overflow:hidden;gap:1px;margin-bottom:6px;">
+              <div style="flex:${a};background:#F59E0B;"></div>
+              <div style="flex:${b};background:#2563EB;"></div>
+              <div style="flex:${c};background:#10B981;"></div>
+            </div>
+            <div style="font-size:10px;color:var(--text-2);display:flex;flex-direction:column;gap:2px;">
+              <span><i style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#F59E0B;margin-right:4px;"></i>已到未派：${fmt(a)}</span>
+              <span><i style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#2563EB;margin-right:4px;"></i>已派未签：${fmt(b)}</span>
+              <span><i style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#10B981;margin-right:4px;"></i>已签收：${fmt(c)}</span>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+
+      <div style="font-size:12px;font-weight:700;color:var(--text-2);margin-bottom:4px;">时效签收进度</div>
+      <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:6px;" onclick="openSubpage('signDetail','派签进度详情')">
+        <span class="num" style="font-size:28px;font-weight:800;">${d.signRate}<span style="font-size:14px;font-weight:600;margin-left:2px;">%</span></span>
+        <span style="font-size:11px;color:var(--text-3);">签收明细 &gt;</span>
+      </div>
+      <div class="pbar" style="margin-bottom:10px;"><div class="pbar-fill" style="width:${d.signRate}%"></div></div>
+      <div class="grid-3" style="text-align:center;margin-bottom:10px;">
+        <div class="stat-tile"><div class="stat-val num" style="font-size:15px;">${fmt(d.signTotal)}</div><div style="font-size:11px;color:var(--text-3);">规划应签</div></div>
+        <div class="stat-tile clickable" onclick="openSubpage('signDetail','派签进度详情')">
+          <div class="stat-val red num" style="font-size:15px;">${fmt(d.signUn)}</div>
+          <div style="font-size:11px;color:var(--brand);">未签收量 &gt;</div>
+        </div>
+        <div class="stat-tile clickable" onclick="${multi ? "showToast('多店视角不支持业务量详情下钻')" : "openSubpage('volumeDetail','业务量详情',{tab:'sign'})"}">
+          <div class="stat-val num" style="font-size:15px;">${fmt(d.signDone)}</div>
+          <div style="font-size:11px;color:var(--text-3);">已签收量 ${!multi ? '&gt;' : ''}</div>
+        </div>
+      </div>
+
+      <div class="tbl-wrap">
+        <table class="dt">
+          <thead><tr><th>未签类型</th><th class="td-num">今日规划应签</th><th class="td-num">历史滞留</th></tr></thead>
+          <tbody>
+            <tr><td>未到件</td><td class="td-num">94 <span style="color:var(--text-3);font-weight:400;">28%</span></td><td class="td-num">37 <span style="color:var(--text-3);font-weight:400;">37%</span></td></tr>
+            <tr><td>未出仓</td><td class="td-num">49 <span style="color:var(--text-3);font-weight:400;">14%</span></td><td class="td-num">12 <span style="color:var(--text-3);font-weight:400;">12%</span></td></tr>
+            <tr><td>派送中</td><td class="td-num">158 <span style="color:var(--text-3);font-weight:400;">47%</span></td><td class="td-num">26 <span style="color:var(--text-3);font-weight:400;">26%</span></td></tr>
+            <tr><td>派送失败</td><td class="td-num">38 <span style="color:var(--text-3);font-weight:400;">11%</span></td><td class="td-num">24 <span style="color:var(--text-3);font-weight:400;">24%</span></td></tr>
+            <tr style="background:#F8F9FB;font-weight:700;"><td>合计</td><td class="td-num">339</td><td class="td-num">99</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    ${!multi ? `
+    <div class="card">
+      <div class="sec-hd"><div class="sec-title">明日到件预测</div><span class="sec-more">更新时间 13:00</span></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <div class="num" style="font-size:26px;font-weight:800;">${fmt(d.tomorrowPred)} <span style="font-size:12px;color:var(--text-3);font-weight:500;">件</span></div>
+        <div style="text-align:right;">
+          <div style="font-size:11px;color:var(--text-3);">近7日预测准确性</div>
+          <div class="num" style="font-size:14px;font-weight:800;color:var(--green);">平均 ${d.predAcc}%</div>
+        </div>
+      </div>
+    </div>` : ''}
+
+    <div class="card" onclick="${multi ? "showToast('多店视角不支持实时留仓下钻')" : "openSubpage('stayDetail','实时留仓')"}" style="cursor:pointer;">
+      <div class="sec-hd"><div class="sec-title">实时留仓</div><span class="sec-more">更新时间 13:00 ${!multi ? ico('chevR', 13) : ''}</span></div>
+      <div class="grid-3">
+        <div class="stat-tile"><div class="stat-lbl">待派留仓票数</div><div class="stat-val num" style="font-size:15px;">${fmt(d.stayTotal)}</div></div>
+        <div class="stat-tile"><div class="stat-lbl">在仓超48h</div><div class="stat-val red num" style="font-size:15px;">${fmt(d.stay48h)}</div></div>
+        <div class="stat-tile"><div class="stat-lbl">SLA+2票量</div><div class="stat-val red num" style="font-size:15px;">${fmt(d.sla2)}</div><div style="font-size:10px;color:var(--brand);margin-top:2px;">即将罚款${d.sla2Fine}</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-hd" onclick="${multi ? "showToast('多店视角不支持效能明细下钻')" : "openSubpage('efficiencyDetail','效能详情',{tab:'deliver'})"}" style="cursor:pointer;">
+        <div class="sec-title">派件效能</div>
+        <span class="sec-more">更新时间 13:00 ${!multi ? ico('chevR', 13) : ''}</span>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+        <div>
+          <div style="display:flex;align-items:baseline;gap:6px;">
+            <span class="num" style="font-size:26px;font-weight:800;color:var(--brand);">${effAvg}</span>
+            <span style="font-size:12px;color:var(--text-3);">票/人</span>
+            <span class="badge badge-green">+4.4%</span>
+          </div>
+          <div style="font-size:11px;color:var(--text-3);margin-top:2px;">人均派件效能（对比昨日）</div>
+        </div>
+        <div style="display:flex;gap:14px;text-align:right;">
+          <div><div class="num" style="font-size:15px;font-weight:700;">${fmt(d.deliverTotal)}</div><div style="font-size:11px;color:var(--text-3);">派件票数</div></div>
+          <div><div class="num" style="font-size:15px;font-weight:700;">${effStaff}</div><div style="font-size:11px;color:var(--text-3);">派件人数</div></div>
+        </div>
+      </div>
+      <div style="border-top:1px solid var(--border);padding-top:10px;">
+        <div class="switch-wrap" onclick="APP_STATE.excludeLowDeliver=!APP_STATE.excludeLowDeliver;renderApp()">
+          <div class="switch ${APP_STATE.excludeLowDeliver?'on':''}"></div>
+          <span>剔除 10 票/人以下业务员</span>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderMultiUnsupported(tabName) {
+  return `
+    ${renderDateStrip()}
+    <div class="card empty-box">
+      <svg width="72" height="72" viewBox="0 0 80 80" fill="none">
+        <rect x="14" y="28" width="52" height="36" rx="6" fill="#F3F4F6" stroke="#D1D5DB" stroke-width="2"/>
+        <path d="M14 34L40 46L66 34" stroke="#D1D5DB" stroke-width="2"/>
+        <path d="M22 28L30 16H50L58 28" fill="#FFF1F2" stroke="#FECDD3" stroke-width="2"/>
+      </svg>
+      <div class="empty-title">多店视角暂不支持查看${tabName}</div>
+      <div class="empty-sub">请切换至单店视角，查看具体网点详情</div>
+      <button class="btn-primary" style="flex:none;padding:9px 20px;margin-top:6px;font-size:13px;" onclick="selectSingleStore('SGR282')">切换至单店视角（金桥网点）</button>
+    </div>
+  `;
+}
+
+function renderCockpitFinance() {
+  if (isMultiView()) return renderMultiUnsupported('财务数据');
+  const d = getAggData();
+  const fineRows = [
+    ['Non E-Commerce Liquidated Damages', '-2,440.50'],
+    ['Arbitration Damage Liquidated Damages', '-351.27'],
+    ['Arbitration Batch Claim Damages', '-208.80'],
+    ['Arbitration Lost Liquidated Damages', '-141.78'],
+    ['Subline Delivery Liquidated Damages', '-90.00']
+  ];
+  const codDonut = svgDonut([
+    { value: 145232.89, color: '#3B82F6' },
+    { value: 93753.35, color: '#F59E0B' }
+  ], '总金额', '238,986');
+  const trendData = APP_STATE.finTrendTab === 'uncollected'
+    ? [{ color: '#E60012', fill: true, data: [128, 118, 96, 112, 85, 108, 121] }, { color: '#F59E0B', data: [4.8, 4.2, 5.1, 3.9, 4.5, 3.8, 4.1] }]
+    : [{ color: '#2563EB', fill: true, data: [18, 15, 20, 14, 17, 15, 16] }];
+
+  return `
+    ${renderDateStrip()}
+    <div class="card" onclick="openSubpage('fineDetail','奖罚费用明细')" style="cursor:pointer;">
+      <div class="sec-hd"><div class="sec-title">罚款金额</div><span class="sec-more">RM（单位）${ico('chevR', 13)}</span></div>
+      <div class="num" style="font-size:26px;font-weight:800;margin-bottom:10px;">${fmt(d.fineTotal)}</div>
+      <div class="tbl-wrap">
+        <table class="dt">
+          <thead><tr><th>子费用类型（TOP5）</th><th class="td-num">金额</th></tr></thead>
+          <tbody>
+            ${fineRows.map(([k, v]) => `<tr><td style="max-width:210px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${k}</td><td class="td-num" style="color:var(--brand);">${v}</td></tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-hd">
+        <button class="sec-title" onclick="openSubpage('bankDetail','企业银行')">企业银行 ${ico('chevR', 13)}</button>
+        <button class="badge" style="background:var(--brand);color:#fff;padding:4px 12px;border-radius:999px;font-size:12px;" onclick="openSubpage('withdrawApply','提现申请')">提现</button>
+      </div>
+      <div class="grid-2">
+        <div class="stat-tile" onclick="openSubpage('bankDetail','企业银行')" style="cursor:pointer;">
+          <div style="font-size:12px;font-weight:700;margin-bottom:4px;">普通预付款</div>
+          <div style="font-size:10px;color:var(--text-3);">账户余额</div>
+          <div class="num" style="font-size:16px;font-weight:800;margin:2px 0 6px;">382,715.55</div>
+          <div style="font-size:11px;color:var(--text-2);line-height:1.6;">
+            关闭系统：1,500.00<br>警戒金额：3,000.00<br>充值：345.45 · 提现：0.00
+          </div>
+        </div>
+        <div class="stat-tile" onclick="openSubpage('bankDetail','企业银行')" style="cursor:pointer;">
+          <div style="font-size:12px;font-weight:700;margin-bottom:4px;">COD预付款</div>
+          <div style="font-size:10px;color:var(--text-3);">账户余额</div>
+          <div class="num" style="font-size:16px;font-weight:800;margin:2px 0 6px;">172,030.23</div>
+          <div style="font-size:11px;color:var(--text-2);line-height:1.6;">
+            关闭系统：0.00<br>警戒金额：38,573.50<br>充值：0.00 · 提现：0.00
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-hd"><div class="sec-title">业务员回款监控</div><span class="sec-more">RM（单位）</span></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+        <div>
+          <div style="font-size:11px;color:var(--text-3);">应收总金额 ①+②</div>
+          <div class="num" style="font-size:22px;font-weight:800;">243,099.72</div>
+        </div>
+        <div style="text-align:right;width:120px;">
+          <div style="font-size:11px;color:var(--text-2);margin-bottom:4px;">回款速度 <strong>98.31%</strong></div>
+          <div class="pbar"><div class="pbar-fill" style="width:98.3%"></div></div>
+        </div>
+      </div>
+      <div class="grid-3" style="margin-bottom:12px;">
+        <div class="stat-tile" style="background:#FFF1F2;"><div style="font-size:11px;color:var(--brand);font-weight:700;">COD</div><div class="num" style="font-size:13px;font-weight:800;">241,637</div><div style="font-size:10px;color:var(--text-3);">9,242 票</div></div>
+        <div class="stat-tile" style="background:#FFFBEB;"><div style="font-size:11px;color:#D97706;font-weight:700;">CC-Cash</div><div class="num" style="font-size:13px;font-weight:800;">661.85</div><div style="font-size:10px;color:var(--text-3);">62 票</div></div>
+        <div class="stat-tile" style="background:#ECFDF5;"><div style="font-size:11px;color:#059669;font-weight:700;">PP-Cash</div><div class="num" style="font-size:13px;font-weight:800;">800.40</div><div style="font-size:10px;color:var(--text-3);">114 票</div></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:14px;padding:10px;background:#F8F9FB;border-radius:10px;margin-bottom:12px;">
+        ${codDonut}
+        <div style="font-size:11px;line-height:1.8;flex:1;">
+          <div><i style="display:inline-block;width:8px;height:8px;border-radius:2px;background:#3B82F6;margin-right:5px;"></i>FPX：<strong class="num">145,232.89</strong></div>
+          <div><i style="display:inline-block;width:8px;height:8px;border-radius:2px;background:#F59E0B;margin-right:5px;"></i>DUITNOW：<strong class="num">93,753.35</strong></div>
+          <div style="color:var(--text-3);margin-top:4px;">未收金额：<strong class="num" style="color:var(--brand);">4,113.48</strong> (16人)</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+        <span style="font-size:12px;font-weight:700;">近15天趋势</span>
+        <div class="seg-ctrl">
+          <button class="seg-btn ${APP_STATE.finTrendTab==='uncollected'?'active':''}" onclick="APP_STATE.finTrendTab='uncollected';renderApp()">未收金额</button>
+          <button class="seg-btn ${APP_STATE.finTrendTab==='debtors'?'active':''}" onclick="APP_STATE.finTrendTab='debtors';renderApp()">未回款人数</button>
+        </div>
+      </div>
+      ${svgLineChart(['11-10','11-12','11-14','11-16','11-18','11-22','11-24'], trendData, 120)}
+      <div style="display:flex;justify-content:space-between;align-items:center;margin:10px 0 6px;">
+        <span style="font-size:12px;font-weight:700;">业务员未收款排名 (TOP5)</span>
+        <button class="sec-action" onclick="openSubpage('codRank','业务员未收款排名')">More &gt;</button>
+      </div>
+      <div class="tbl-wrap">
+        <table class="dt">
+          <thead><tr><th>#</th><th>收派员</th><th class="td-num">应收金额</th><th class="td-num">未收金额</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>LIM CHONG SENG</td><td class="td-num">2,490.31</td><td class="td-num" style="color:var(--brand);">2,006.21</td></tr>
+            <tr><td>2</td><td>HANIM BIN MOHD</td><td class="td-num">662.43</td><td class="td-num" style="color:var(--brand);">662.43</td></tr>
+            <tr><td>3</td><td>AIMAN BIN HAIKAL</td><td class="td-num">315.93</td><td class="td-num" style="color:var(--brand);">301.94</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-hd"><div class="sec-title">经营分析</div><span class="sec-more">RM（单位）</span></div>
+      <div class="stat-tile" style="background:linear-gradient(135deg,#FFF5F5,#FFFFFF);border:1px solid #FFE4E6;margin-bottom:10px;">
+        <div style="font-size:11px;color:var(--text-2);text-align:center;">预估利润 ①+②+③</div>
+        <div class="num" style="font-size:24px;font-weight:800;text-align:center;margin:4px 0 8px;">51,643.48</div>
+        <div class="grid-3" style="text-align:center;font-size:11px;">
+          <button onclick="openSubpage('settlementDetail','网络结算结余',{tab:'income'})"><div style="color:var(--text-3);">① 网络结算 &gt;</div><div class="num" style="font-weight:700;">50,344.95</div></button>
+          <button onclick="openSubpage('clientRevDetail','客户营收')"><div style="color:var(--text-3);">② 客户营收 &gt;</div><div class="num" style="font-weight:700;">1,298.53</div></button>
+          <button onclick="openSubpage('opCostDetail','网点运营成本')"><div style="color:var(--text-3);">③ 运营成本 &gt;</div><div class="num" style="font-weight:700;">0.00</div></button>
+        </div>
+      </div>
+      <div class="tbl-wrap">
+        <table class="dt">
+          <thead><tr><th>网络结算费用项</th><th class="td-num">收入</th><th class="td-num">支出</th></tr></thead>
+          <tbody>
+            <tr><td>派件提成</td><td class="td-num" style="color:var(--green);">47,637.3</td><td class="td-num" style="color:var(--brand);">-514.2</td></tr>
+            <tr><td>平台取件提成</td><td class="td-num" style="color:var(--green);">5,117.56</td><td class="td-num" style="color:var(--brand);">-60.9</td></tr>
+            <tr><td>奖罚费用</td><td class="td-num" style="color:var(--green);">10.0</td><td class="td-num" style="color:var(--brand);">-627.16</td></tr>
+            <tr><td>COD手续费</td><td class="td-num" style="color:var(--green);">967.33</td><td class="td-num" style="color:var(--brand);">-492.73</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function renderCockpitCS() {
+  const d = getAggData();
+  const multi = isMultiView();
+  return `
+    ${renderDateStrip()}
+    <div class="card">
+      <div class="sec-hd"><div class="sec-title">工单监控</div><span class="sec-more">截至 16:30</span></div>
+      <div class="grid-2">
+        <div class="stat-tile clickable" style="background:#EFF6FF;" onclick="${multi ? "showToast('多店视角不支持下钻工单明细，请切换单店')" : "openSubpage('ticketDetail','平台工单监控',{type:'platform'})"}">
+          <div style="font-size:12px;font-weight:700;color:var(--blue);margin-bottom:8px;">平台工单 ${!multi ? '&gt;' : ''}</div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><span>待响应</span><strong class="num">${d.platTicketWait}</strong></div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><span>待完结</span><strong class="num">${d.platTicketEnd}</strong></div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><span>1H以上未响应</span><strong class="num" style="color:var(--brand);">${d.plat1h}</strong></div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;"><span>12H以上未完结</span><strong class="num" style="color:var(--brand);">${d.plat12h}</strong></div>
+        </div>
+        <div class="stat-tile clickable" onclick="${multi ? "showToast('多店视角不支持下钻工单明细，请切换单店')" : "openSubpage('ticketDetail','普通工单监控',{type:'normal'})"}">
+          <div style="font-size:12px;font-weight:700;color:var(--text-1);margin-bottom:8px;">普通工单 ${!multi ? '&gt;' : ''}</div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><span>待响应</span><strong class="num">${d.normTicketWait}</strong></div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><span>待完结</span><strong class="num">${d.normTicketEnd}</strong></div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><span>1H以上未响应</span><strong class="num" style="color:var(--brand);">${d.norm1h}</strong></div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;"><span>12H以上未完结</span><strong class="num" style="color:var(--brand);">${d.norm12h}</strong></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" onclick="${multi ? "showToast('多店视角不支持下钻漏扫明细，请切换单店')" : "openSubpage('missedScanDetail','漏扫监控')"}" style="cursor:pointer;">
+      <div class="sec-hd"><div class="sec-title">漏扫监控</div><span class="sec-more">${!multi ? ico('chevR', 14) : '多店汇总'}</span></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <div><span class="num" style="font-size:28px;font-weight:800;color:#D97706;">${d.missedScan}</span> <span style="font-size:12px;color:var(--text-3);">件</span></div>
+        <span class="badge badge-amber">可补揽收</span>
+      </div>
+    </div>
+
+    <div class="card" onclick="${multi ? "showToast('多店视角不支持下钻理赔预警明细，请切换单店')" : "openSubpage('claimDetail','理赔预警')"}" style="cursor:pointer;">
+      <div class="sec-hd"><div class="sec-title">理赔预警</div><span class="sec-more">${!multi ? ico('chevR', 14) : '多店汇总'}</span></div>
+      <div style="margin-bottom:10px;">
+        <span class="num" style="font-size:28px;font-weight:800;color:var(--brand);">${d.claimWarn}</span>
+        <span style="font-size:12px;color:var(--text-3);"> 件 · 今日预警包裹量</span>
+      </div>
+      <div class="grid-5" style="text-align:center;">
+        ${[['余0天', 0, '#FEF2F2', '#E60012'], ['余1天', 0, '#FEF2F2', '#E60012'], ['余2天', Math.min(d.claimWarn, 1), '#FFFBEB', '#D97706'], ['余3天', Math.max(0, d.claimWarn - 1), '#F3F4F6', '#4B5563'], ['余4天', 0, '#F3F4F6', '#4B5563']].map(([lb, v, bg, cl]) => `
+          <div style="background:${bg};border-radius:8px;padding:8px 4px;">
+            <div class="num" style="font-size:15px;font-weight:800;color:${cl};">${v}</div>
+            <div style="font-size:10px;color:var(--text-2);margin-top:2px;">${lb}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function renderCockpitIndicator() {
+  if (isMultiView()) return renderMultiUnsupported('指标明细');
+  const groups = [
+    {
+      name: '质控时效',
+      items: [
+        { name: '实际揽收及时率', val: '94.2%', target: '95.0%', diff: '-0.8%', pass: false, pct: 94.2 },
+        { name: '尝试揽收及时率', val: '89.9%', target: '97.0%', diff: '-7.1%', pass: false, pct: 89.9 },
+        { name: '非COD实际签收(T0)', val: '96.1%', target: '96.0%', diff: '+0.1%', pass: true, pct: 96.1 },
+        { name: '非COD实际签收(T3)', val: '92.1%', target: '94.0%', diff: '-1.9%', pass: false, pct: 92.1 },
+        { name: 'COD实际签收(T5)', val: '88.5%', target: '90.0%', diff: '-1.5%', pass: false, pct: 88.5 },
+        { name: '交件准点率', val: '97.2%', target: '96.0%', diff: '+1.2%', pass: true, pct: 97.2 },
+        { name: '网点建包率', val: '99.1%', target: '98.0%', diff: '+1.1%', pass: true, pct: 99.1 }
+      ]
+    },
+    {
+      name: '操作质量',
+      items: [
+        { name: 'COD退件率', val: '2.8%', target: '3.0%', diff: '-0.2%', pass: true, pct: 85 },
+        { name: '遗失率', val: '0.019%', target: '0.050%', diff: '-0.031%', pass: true, pct: 92 },
+        { name: '24H普通工单解决率', val: '96.5%', target: '95.0%', diff: '+1.5%', pass: true, pct: 96.5 },
+        { name: '24H平台工单解决率', val: '93.2%', target: '95.0%', diff: '-1.8%', pass: false, pct: 93.2 }
+      ]
+    },
+    {
+      name: '服务质量',
+      items: [{ name: '1H工单响应率', val: '98.8%', target: '98.0%', diff: '+0.8%', pass: true, pct: 98.8 }]
+    },
+    {
+      name: '考勤指标',
+      items: [
+        { name: '排班及时率', val: '100%', target: '100%', diff: '0%', pass: true, pct: 100 },
+        { name: '排班吻合率', val: '96.2%', target: '95.0%', diff: '+1.2%', pass: true, pct: 96.2 }
+      ]
+    }
+  ];
+  const allItems = groups.flatMap(g => g.items);
+  const passCount = allItems.filter(i => i.pass).length;
+  const failCount = allItems.length - passCount;
+
+  return `
+    ${renderDateStrip()}
+    <div class="chip-row">
+      <button class="chip ${APP_STATE.indicatorFilter==='all'?'active':''}" onclick="APP_STATE.indicatorFilter='all';renderApp()">全部 ${allItems.length}</button>
+      <button class="chip ${APP_STATE.indicatorFilter==='pass'?'active':''}" onclick="APP_STATE.indicatorFilter='pass';renderApp()">已达标 ${passCount}</button>
+      <button class="chip ${APP_STATE.indicatorFilter==='fail'?'active':''}" onclick="APP_STATE.indicatorFilter='fail';renderApp()">未达标 ${failCount}</button>
+    </div>
+    ${groups.map(g => {
+      const list = g.items.filter(i => APP_STATE.indicatorFilter==='all' || (APP_STATE.indicatorFilter==='pass' ? i.pass : !i.pass));
+      if (!list.length) return '';
+      const gPass = g.items.filter(i => i.pass).length;
+      return `
+        <div class="card">
+          <div class="sec-hd">
+            <div class="sec-title">${g.name}</div>
+            <span class="sec-more num">${gPass}/${g.items.length} 达标</span>
+          </div>
+          <div class="grid-2">
+            ${list.map(it => `
+              <div class="stat-tile">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:4px;margin-bottom:4px;">
+                  <span style="font-size:11px;font-weight:700;line-height:1.3;">${it.name}</span>
+                  <span class="badge ${it.pass?'badge-green':'badge-red'}" style="flex-shrink:0;">${it.pass?'达标':'未达标'}</span>
+                </div>
+                <div class="num" style="font-size:18px;font-weight:800;margin-bottom:6px;">${it.val}</div>
+                <div class="pbar" style="height:4px;margin-bottom:6px;"><div class="pbar-fill ${it.pass?'green':''}" style="width:${it.pct}%"></div></div>
+                <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text-3);">
+                  <span>目标 ${it.target}</span>
+                  <span class="num" style="font-weight:700;color:${it.pass?'var(--green)':'var(--brand)'};">${it.diff}</span>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }).join('')}
+  `;
+}
+
+/* ======================== 9. INBOX & MINE TABS ======================== */
+function renderInbox() {
+  const list = APP_STATE.messages.filter(m =>
+    (APP_STATE.inboxTab === 'all' || m.cat === 'fine') &&
+    (APP_STATE.inboxDept === '全部' || m.dept === APP_STATE.inboxDept)
+  );
+  return `
+    <header class="top-header" style="justify-content:space-between;">
+      <span style="width:52px;"></span>
+      <div style="font-size:16px;font-weight:700;">收件箱</div>
+      <button style="font-size:12px;color:var(--brand);font-weight:600;" onclick="APP_STATE.messages.forEach(m=>m.unread=false);showToast('已全部标为已读');renderApp()">全部已读</button>
+    </header>
+    <div style="background:#fff;padding:8px 14px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);flex-shrink:0;">
+      <div style="display:flex;gap:16px;">
+        <button style="font-size:13px;font-weight:${APP_STATE.inboxTab==='all'?700:500};color:${APP_STATE.inboxTab==='all'?'var(--brand)':'var(--text-2)'};" onclick="APP_STATE.inboxTab='all';renderApp()">全部</button>
+        <button style="font-size:13px;font-weight:${APP_STATE.inboxTab==='fine'?700:500};color:${APP_STATE.inboxTab==='fine'?'var(--brand)':'var(--text-2)'};" onclick="APP_STATE.inboxTab='fine';renderApp()">罚款制度</button>
+      </div>
+      <select class="filter-select" style="flex:none;width:auto;padding:4px 10px;" onchange="APP_STATE.inboxDept=this.value;renderApp()">
+        ${['全部','质控部','运营部','财务部','客服部'].map(dep => `<option value="${dep}" ${APP_STATE.inboxDept===dep?'selected':''}>部门-${dep}</option>`).join('')}
+      </select>
+    </div>
+    <div class="page-scroll">
+      ${list.length ? list.map(m => `
+        <div class="card" onclick="readMessage('${m.id}')" style="cursor:pointer;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+            <span class="badge ${m.cat==='fine'?'badge-red':'badge-blue'}">${m.dept}</span>
+            <span style="font-size:11px;color:var(--text-3);">${m.time}</span>
+          </div>
+          <div style="font-size:14px;font-weight:700;display:flex;align-items:center;gap:6px;margin-bottom:4px;">
+            ${m.unread ? `<span style="width:7px;height:7px;border-radius:50%;background:var(--brand);flex-shrink:0;"></span>` : ''}
+            <span>${m.title}</span>
+          </div>
+          <div style="font-size:12px;color:var(--text-2);line-height:1.5;">${m.body}</div>
+        </div>
+      `).join('') : `
+        <div class="empty-box">
+          <div style="width:64px;height:64px;border-radius:18px;background:#FFF1F2;color:var(--brand);display:flex;align-items:center;justify-content:center;">${ico('box', 30)}</div>
+          <div class="empty-title">暂无数据</div>
+          <div class="empty-sub">当前筛选条件下没有消息通知</div>
+        </div>
+      `}
+    </div>
+  `;
+}
+
+function renderMine() {
+  const d = getAggData();
+  return `
+    <header class="top-header" style="justify-content:center;">
+      <div style="font-size:16px;font-weight:700;">我的</div>
+    </header>
+    <div class="page-scroll">
+      <div class="card" style="display:flex;align-items:center;gap:14px;padding:18px 16px;">
+        <div style="width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#FF6B6B,var(--brand));color:#fff;font-size:18px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;">尹</div>
+        <div style="flex:1;">
+          <div style="font-size:16px;font-weight:800;">尹天骄 <span class="badge badge-red" style="margin-left:4px;">HQ</span></div>
+          <div style="font-size:12px;color:var(--text-3);margin-top:3px;">当前视角：${d.title}</div>
+        </div>
+      </div>
+
+      <div class="card" style="padding:0;overflow:hidden;">
+        <button style="width:100%;padding:15px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);" onclick="openSettingsModal()">
+          <span style="font-size:14px;font-weight:600;">设置</span>
+          <span style="color:var(--text-3);display:flex;align-items:center;gap:4px;font-size:12px;">简体中文 ${ico('chevR', 16)}</span>
+        </button>
+        <button style="width:100%;padding:15px 16px;display:flex;align-items:center;justify-content:space-between;" onclick="showToast('智兔（网点管家）V2.0.1 · 演示版')">
+          <span style="font-size:14px;font-weight:600;">关于智兔</span>
+          <span style="color:var(--text-3);display:flex;align-items:center;gap:4px;font-size:12px;">V2.0.1 ${ico('chevR', 16)}</span>
+        </button>
+      </div>
+
+      <button class="card" style="width:100%;text-align:center;color:var(--brand);font-size:14px;font-weight:700;padding:14px;" onclick="openLogoutConfirm()">
+        退出账号
+      </button>
+    </div>
+  `;
+}
+
+/* ======================== 10. SECONDARY & DRILL-DOWN PAGES ======================== */
+function openSubpage(type, title, props = {}) {
+  APP_STATE.subpages.push({ type, title, props: { ...props } });
+  renderSubpages();
+}
+function closeSubpage() {
+  APP_STATE.subpages.pop();
+  renderSubpages();
+}
+
+function renderSubpages() {
+  const container = document.getElementById('subpage-stack');
+  container.innerHTML = APP_STATE.subpages.map((sp, idx) => `
+    <div class="subpage-layer open" style="z-index:${40 + idx};">
+      <div class="nav-bar">
+        <button class="nav-back" onclick="closeSubpage()">${ico('chevL', 18)} 返回</button>
+        <div class="nav-title">${sp.title}</div>
+        <div class="nav-right">${sp.type === 'withdrawApply' ? `<button onclick="openSubpage('withdrawRecords','提现记录')">提现记录</button>` : ''}</div>
+      </div>
+      ${buildSubpageContent(sp, idx)}
+    </div>
+  `).join('');
+}
+
+function buildSubpageContent(sp, idx) {
+  const multi = isMultiView();
+  const d = getAggData();
+  const p = sp.props;
+
+  // 1. Waybill Tracking
+  if (sp.type === 'waybillTrack') {
+    const code = p.code || 'JT2839475610';
+    return `
+      <div class="page-scroll">
+        <div class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+            <span class="num" style="font-size:16px;font-weight:800;">${code}</span>
+            <button class="copy-btn" onclick="copyText('${code}','运单号已复制')">复制</button>
+          </div>
+          <div style="display:flex;gap:8px;margin-bottom:10px;">
+            <span class="badge badge-blue">派送中</span>
+            <span class="badge badge-gray">TIKTOK</span>
+            <span class="badge badge-amber">COD RM 48.50</span>
+          </div>
+          <div style="font-size:12px;color:var(--text-2);">寄件网点：上海浦东金桥网点 → 派件员：吴强 (JT0232459)</div>
+        </div>
+        <div class="card">
+          <div class="sec-hd"><div class="sec-title">物流轨迹</div></div>
+          ${[
+            ['2026-11-26 14:22', '快件已由派件员【吴强】出仓派送中，联系电话 138****6621', true],
+            ['2026-11-26 09:15', '快件已到达【上海浦东金桥网点】，扫描员：张伟', false],
+            ['2026-11-26 05:35', '班车【沪A·D3821】从【华东转运中心】发车完毕', false],
+            ['2026-11-25 18:40', '快件已由【上海浦东金桥网点】揽收扫描', false]
+          ].map(([t, txt, cur]) => `
+            <div style="display:flex;gap:10px;padding-bottom:14px;border-left:2px solid ${cur?'var(--brand)':'#E5E7EB'};margin-left:6px;padding-left:14px;position:relative;">
+              <span style="position:absolute;left:-6px;top:2px;width:10px;height:10px;border-radius:50%;background:${cur?'var(--brand)':'#D1D5DB'};"></span>
+              <div>
+                <div style="font-size:11px;color:var(--text-3);">${t}</div>
+                <div style="font-size:13px;color:${cur?'var(--text-1)':'var(--text-2)'};font-weight:${cur?700:400};margin-top:2px;">${txt}</div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  // 2. Alert Center
+  if (sp.type === 'alertCenter') {
+    const statusF = p.status || 'all';
+    const catF = p.filter || 'all';
+    const list = APP_STATE.alerts.filter(a =>
+      (catF === 'all' || a.type === catF) &&
+      (statusF === 'all' || a.status === statusF)
+    );
+    return `
+      <div style="background:#fff;padding:10px 12px;border-bottom:1px solid var(--border);flex-shrink:0;">
+        <div class="chip-row" style="margin-bottom:6px;">
+          ${[['all','全部'],['pending','待处理'],['processing','处理中'],['done','已完成']].map(([k, lb]) =>
+            `<button class="chip ${statusF===k?'active':''}" onclick="APP_STATE.subpages[${idx}].props.status='${k}';renderSubpages()">${lb}</button>`
+          ).join('')}
+        </div>
+        <div style="font-size:11px;color:var(--text-3);">当前筛选共 ${list.length} 条预警</div>
+      </div>
+      <div class="page-scroll">
+        ${list.map(a => `
+          <div class="card">
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;cursor:pointer;" onclick="toggleAlertExpand(${a.id})">
+              <div>
+                <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;">
+                  <span class="badge ${a.tag==='紧急'?'badge-red':a.tag==='重要'?'badge-amber':'badge-blue'}">${a.tag}</span>
+                  <span class="badge badge-gray">${a.cat}</span>
+                  ${a.status==='done' ? '<span class="badge badge-green">已完结</span>' : ''}
+                </div>
+                <div style="font-size:13px;font-weight:700;">${a.title}</div>
+                <div style="font-size:11px;color:var(--text-3);margin-top:2px;">${a.time}</div>
+              </div>
+              <span style="color:var(--text-3);">${ico('chevD', 15)}</span>
+            </div>
+            ${a.expanded ? `
+              <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);">
+                <div style="font-size:12px;color:var(--text-2);line-height:1.6;margin-bottom:10px;">${a.desc}</div>
+                <div style="display:flex;gap:8px;">
+                  <button class="btn-secondary" style="padding:8px;font-size:12px;" onclick="closeSubpage();jumpToCockpit('pickup')">查看数据</button>
+                  ${a.status !== 'done' ? `<button class="btn-primary" style="padding:8px;font-size:12px;" onclick="markAlertDone(${a.id})">标记完成</button>` : ''}
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  // 3. Pickup Progress Detail (Single vs Multi)
+  if (sp.type === 'pickupDetail') {
+    const tab = p.tab || 'sender';
+    const src = p.src || '全部';
+    const srv = p.srv || '全部';
+    const sortAsc = !!p.sortAsc;
+    const senders = [
+      { name: '宁波海联贸易', rate: 86, un: 23, unas: 14, noProb: 18, tot: 167 },
+      { name: '南京云仓科技', rate: 84, un: 23, unas: 11, noProb: 14, tot: 141 },
+      { name: '苏州优品供应链', rate: 88, un: 22, unas: 15, noProb: 18, tot: 180 },
+      { name: '合肥优选生活', rate: 82, un: 21, unas: 9, noProb: 11, tot: 116 },
+      { name: '上海誉达电商', rate: 91, un: 19, unas: 12, noProb: 16, tot: 206 }
+    ].sort((a, b) => sortAsc ? a.un - b.un : b.un - a.un);
+    const couriers = [
+      { name: '吴强', code: 'JT0232459', phone: '138-0013-8821', rate: 81, un: 25, noProb: 19, tryRate: '92%', tot: 129 },
+      { name: '周婷', code: 'JT0232307', phone: '139-2214-7712', rate: 84, un: 23, noProb: 18, tryRate: '95%', tot: 141 },
+      { name: '郑凯', code: 'JT0232503', phone: '136-8812-4409', rate: 78, un: 23, noProb: 16, tryRate: '88%', tot: 103 },
+      { name: '孙浩', code: 'JT0232284', phone: '137-5541-3310', rate: 86, un: 22, noProb: 17, tryRate: '94%', tot: 154 },
+      { name: '赵敏', code: 'JT0232118', phone: '135-6620-9914', rate: 88, un: 20, noProb: 15, tryRate: '96%', tot: 167 }
+    ].sort((a, b) => sortAsc ? a.un - b.un : b.un - a.un);
+
+    return `
+      <div class="filter-bar">
+        <select class="filter-select" onchange="APP_STATE.subpages[${idx}].props.src=this.value;renderSubpages()">
+          ${['全部','TIKTOK','SHEIN','TEMU','非平台件'].map(v => `<option ${src===v?'selected':''}>订单来源：${v}</option>`).join('')}
+        </select>
+        <select class="filter-select" onchange="APP_STATE.subpages[${idx}].props.srv=this.value;renderSubpages()">
+          ${['全部','Pick up'].map(v => `<option ${srv===v?'selected':''}>服务类型：${v}</option>`).join('')}
+        </select>
+      </div>
+      <div class="page-scroll">
+        <div class="card">
+          <div class="sec-hd"><div class="sec-title">未揽收详情</div></div>
+          <div class="grid-3" style="text-align:center;">
+            <div class="stat-tile"><div class="stat-val num">${fmt(d.pickupTotal - d.pickupDone)}</div><div style="font-size:11px;color:var(--text-3);">未揽收量</div></div>
+            <div class="stat-tile clickable" onclick="${multi ? "showToast('多店视角不支持运单级下钻')" : "openWaybillList('未调派业务员运单明细', 52)"}">
+              <div class="stat-val red num">${fmt(d.pickupUnassigned)}</div>
+              <div style="font-size:11px;color:var(--brand);">未调派业务员 ${!multi?'&gt;':''}</div>
+            </div>
+            <div class="stat-tile"><div class="stat-val num">${fmt(d.pickupAssigned)}</div><div style="font-size:11px;color:var(--text-3);">已调派业务员</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="sec-hd">
+            <div class="sec-title">${multi ? '网点揽收进度' : '揽收进度明细'}</div>
+            <button class="sec-action" onclick="APP_STATE.subpages[${idx}].props.sortAsc=!APP_STATE.subpages[${idx}].props.sortAsc;renderSubpages()">排序 ${sortAsc?'↑':'↓'}</button>
+          </div>
+          ${!multi ? `
+            <div class="chip-row">
+              ${[['sender','寄件人揽收进度'],['courier','取件员揽收进度'],['7d','近7日未揽']].map(([k, lb]) =>
+                `<button class="chip ${tab===k?'active':''}" onclick="APP_STATE.subpages[${idx}].props.tab='${k}';renderSubpages()">${lb}</button>`
+              ).join('')}
+            </div>
+            ${tab === 'sender' ? `
+              <div class="tbl-wrap"><table class="dt">
+                <thead><tr><th>寄件人</th><th class="td-num">进度</th><th class="td-num">未揽</th><th class="td-num">未调派</th><th class="td-num">应揽</th></tr></thead>
+                <tbody>${senders.map(r => `<tr><td style="font-weight:600;">${r.name}</td><td class="td-num">${r.rate}%</td><td class="td-num"><span class="td-link" onclick="openWaybillList('${r.name} · 未揽运单', ${r.un})">${r.un}</span></td><td class="td-num">${r.unas}</td><td class="td-num">${r.tot}</td></tr>`).join('')}</tbody>
+              </table></div>
+            ` : tab === 'courier' ? `
+              <div class="tbl-wrap"><table class="dt">
+                <thead><tr><th>取件员</th><th class="td-num">进度</th><th class="td-num">未揽</th><th class="td-num">尝试率</th><th class="td-num">应揽</th></tr></thead>
+                <tbody>${couriers.map(r => `<tr>
+                  <td><div style="font-weight:700;display:flex;align-items:center;gap:4px;">${r.name} <button style="color:var(--green);" onclick="openCallDialog('${r.name}','${r.phone}')">${ico('phone', 13)}</button></div><div style="font-size:10px;color:var(--text-3);">${r.code}</div></td>
+                  <td class="td-num">${r.rate}%</td>
+                  <td class="td-num"><span class="td-link" onclick="openWaybillList('${r.name} · 未揽运单', ${r.un})">${r.un}</span></td>
+                  <td class="td-num">${r.tryRate}</td>
+                  <td class="td-num">${r.tot}</td>
+                </tr>`).join('')}</tbody>
+              </table></div>
+            ` : `
+              <div class="tbl-wrap"><table class="dt">
+                <thead><tr><th>寄件人（近7日）</th><th class="td-num">未揽总量</th><th class="td-num">无问题件</th><th class="td-num">有问题件</th></tr></thead>
+                <tbody>${[['杭州锦程商贸',6,5,1],['上海誉达电商',5,4,1],['苏州优品供应链',4,3,1],['宁波海联贸易',4,3,1]].map(([n,a,b,c]) => `<tr><td style="font-weight:600;">${n}</td><td class="td-num"><span class="td-link" onclick="openWaybillList('${n} · 近7日未揽', ${a})">${a}</span></td><td class="td-num">${b}</td><td class="td-num" style="color:var(--brand);">${c}</td></tr>`).join('')}</tbody>
+              </table></div>
+            `}
+          ` : `
+            <div class="tbl-wrap"><table class="dt">
+              <thead><tr><th>网点</th><th class="td-num">揽收进度</th><th class="td-num">未揽收</th><th class="td-num">已揽收</th><th class="td-num">应揽收</th></tr></thead>
+              <tbody>${getActiveStores().sort((a,b)=>sortAsc?(a.pickupDone/a.pickupTotal)-(b.pickupDone/b.pickupTotal):(b.pickupDone/b.pickupTotal)-(a.pickupDone/a.pickupTotal)).map(s => `<tr>
+                <td style="font-weight:600;">${s.name.replace('上海','')}</td>
+                <td class="td-num">${((s.pickupDone/s.pickupTotal)*100).toFixed(1)}%</td>
+                <td class="td-num" style="color:var(--brand);">${s.pickupTotal-s.pickupDone}</td>
+                <td class="td-num">${fmt(s.pickupDone)}</td>
+                <td class="td-num">${fmt(s.pickupTotal)}</td>
+              </tr>`).join('')}</tbody>
+            </table></div>
+          `}
+          <div style="text-align:center;font-size:11px;color:var(--text-3);margin-top:10px;">已加载全部数据</div>
+        </div>
+      </div>
+    `;
+  }
+
+  // 4. Handover Progress Detail
+  if (sp.type === 'handoverDetail') {
+    const vehicles = [
+      { plate: '沪A·D3821', driver: '王师傅', phone: '138-1122-3344', status: '已到达准点', badge: 'badge-green', planDep: '18:30', actDep: '18:28', planArr: '20:10', vol: 412 },
+      { plate: '沪B·K7752', driver: '李师傅', phone: '139-2233-4455', status: '已到达准点', badge: 'badge-green', planDep: '18:45', actDep: '18:44', planArr: '20:25', vol: 386 },
+      { plate: '沪C·H2189', driver: '赵师傅', phone: '136-3344-5566', status: '已到达晚点', badge: 'badge-red', planDep: '19:00', actDep: '19:18', planArr: '20:45', vol: 280 },
+      { plate: '沪D·M6634', driver: '陈师傅', phone: '137-4455-6677', status: '运输中', badge: 'badge-blue', planDep: '19:30', actDep: '19:30', planArr: '21:10', vol: 195 },
+      { plate: '沪E·P9027', driver: '刘师傅', phone: '135-5566-7788', status: '未发车', badge: 'badge-gray', planDep: '20:00', actDep: '-', planArr: '21:40', vol: 0 }
+    ];
+    return `
+      <div class="page-scroll">
+        <div class="card">
+          <div class="sec-hd"><div class="sec-title">未发件详情</div></div>
+          <div class="grid-3" style="text-align:center;">
+            <div class="stat-tile"><div class="stat-val num">${fmt(d.handoverTotal - d.handoverDone)}</div><div style="font-size:11px;color:var(--text-3);">未发件量</div></div>
+            <div class="stat-tile clickable" onclick="${multi ? "showToast('多店视角不支持运单级下钻')" : "openWaybillList('未发件扫描运单', 104)"}">
+              <div class="stat-val red num">${fmt(d.handoverNoScan)}</div>
+              <div style="font-size:11px;color:var(--brand);">未发件扫描 ${!multi?'&gt;':''}</div>
+            </div>
+            <div class="stat-tile clickable" onclick="${multi ? "showToast('多店视角不支持运单级下钻')" : "openWaybillList('已发件未发车运单', 53)"}">
+              <div class="stat-val red num">${fmt(d.handoverNoDep)}</div>
+              <div style="font-size:11px;color:var(--brand);">已发件未发车 ${!multi?'&gt;':''}</div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="sec-hd"><div class="sec-title">${multi ? '交件进度明细' : '车辆进度'}</div></div>
+          ${!multi ? `
+            <div class="tbl-wrap"><table class="dt">
+              <thead><tr><th>车牌号 / 状态</th><th class="td-num">计划离开</th><th class="td-num">实际离开</th><th class="td-num">发件量</th></tr></thead>
+              <tbody>${vehicles.map(v => `<tr>
+                <td>
+                  <div style="font-weight:700;display:flex;align-items:center;gap:4px;">${v.plate} <button style="color:var(--green);" onclick="openCallDialog('${v.driver}(${v.plate})','${v.phone}')">${ico('phone', 13)}</button></div>
+                  <span class="badge ${v.badge}" style="margin-top:3px;">${v.status}</span>
+                </td>
+                <td class="td-num">${v.planDep}</td>
+                <td class="td-num">${v.actDep}</td>
+                <td class="td-num">${v.vol}</td>
+              </tr>`).join('')}</tbody>
+            </table></div>
+          ` : `
+            <div class="tbl-wrap"><table class="dt">
+              <thead><tr><th>网点</th><th class="td-num">交件进度</th><th class="td-num">未交件</th><th class="td-num">已交件</th><th class="td-num">应交件</th></tr></thead>
+              <tbody>${getActiveStores().map(s => `<tr>
+                <td style="font-weight:600;">${s.name.replace('上海','')}</td>
+                <td class="td-num">${((s.handoverDone/s.handoverTotal)*100).toFixed(1)}%</td>
+                <td class="td-num" style="color:var(--brand);">${s.handoverTotal-s.handoverDone}</td>
+                <td class="td-num">${fmt(s.handoverDone)}</td>
+                <td class="td-num">${fmt(s.handoverTotal)}</td>
+              </tr>`).join('')}</tbody>
+            </table></div>
+          `}
+        </div>
+      </div>
+    `;
+  }
+
+  // 5. Sign Progress Detail
+  if (sp.type === 'signDetail') {
+    const tab = p.tab || 'code3';
+    const cod = p.cod || '全部';
+    const volType = p.volType || '总应签量';
+    return `
+      <div class="filter-bar">
+        <select class="filter-select" onchange="APP_STATE.subpages[${idx}].props.cod=this.value;renderSubpages()">
+          ${['全部','COD','非COD'].map(v => `<option ${cod===v?'selected':''}>COD类型：${v}</option>`).join('')}
+        </select>
+        <select class="filter-select" onchange="APP_STATE.subpages[${idx}].props.volType=this.value;renderSubpages()">
+          ${['总应签量','今日规划应签','历史滞留'].map(v => `<option ${volType===v?'selected':''}>${v}</option>`).join('')}
+        </select>
+      </div>
+      <div class="page-scroll">
+        <div class="card" style="text-align:center;">
+          <div style="font-size:11px;color:var(--text-3);">未签收总量</div>
+          <div class="num" style="font-size:28px;font-weight:800;margin:2px 0 10px;">${fmt(d.signUn)}</div>
+          <div class="grid-4">
+            ${[['未到件',94],['未出仓',49],['派送中',158],['派送失败',38]].map(([lb, v]) => `
+              <button class="stat-tile clickable" onclick="${multi ? "showToast('多店视角不支持运单明细下钻')" : `openWaybillList('未签收详情 · ${lb}', ${v})`}">
+                <div class="stat-val red num" style="font-size:15px;">${v}</div>
+                <div style="font-size:10px;color:var(--text-2);margin-top:2px;">${lb} ${!multi?'&gt;':''}</div>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+        <div class="card">
+          <div class="sec-hd"><div class="sec-title">${multi ? '网点派签进度' : '签收进度明细'}</div></div>
+          ${!multi ? `
+            <div class="chip-row">
+              <button class="chip ${tab==='code3'?'active':''}" onclick="APP_STATE.subpages[${idx}].props.tab='code3';renderSubpages()">三段码派签进度</button>
+              <button class="chip ${tab==='courier'?'active':''}" onclick="APP_STATE.subpages[${idx}].props.tab='courier';renderSubpages()">派件员派签进度</button>
+            </div>
+            ${tab === 'code3' ? `
+              <div class="tbl-wrap"><table class="dt">
+                <thead><tr><th>三段码</th><th class="td-num">签收进度</th><th class="td-num">未到件</th><th class="td-num">未出仓</th><th class="td-num">派送中</th></tr></thead>
+                <tbody>${[['370-M01-PJ23','82%',14,22,48],['370-M01-PJ24','84%',11,16,39],['370-M01-PJ25','88%',8,11,32],['370-M01-PJ26','91%',5,9,24]].map(([c,r,a,b,s]) => `<tr>
+                  <td style="font-weight:700;">${c}</td><td class="td-num">${r}</td>
+                  <td class="td-num"><span class="td-link" onclick="openWaybillList('${c} · 未到件', ${a})">${a}</span></td>
+                  <td class="td-num"><span class="td-link" onclick="openWaybillList('${c} · 未出仓', ${b})">${b}</span></td>
+                  <td class="td-num"><span class="td-link" onclick="openWaybillList('${c} · 派送中', ${s})">${s}</span></td>
+                </tr>`).join('')}</tbody>
+              </table></div>
+            ` : `
+              <div class="tbl-wrap"><table class="dt">
+                <thead><tr><th>派件员</th><th class="td-num">进度</th><th class="td-num">派送中</th><th class="td-num">失败</th><th class="td-num">已签收</th></tr></thead>
+                <tbody>${[['吴强','JT0232459','138-0013-8821','81%',25,4,129],['周婷','JT0232307','139-2214-7712','84%',23,3,141],['郑凯','JT0232503','136-8812-4409','78%',23,6,103],['孙浩','JT0232284','137-5541-3310','86%',22,2,154]].map(([n,c,ph,r,ing,f,ok]) => `<tr>
+                  <td><div style="font-weight:700;display:flex;align-items:center;gap:4px;">${n} <button style="color:var(--green);" onclick="openCallDialog('${n}','${ph}')">${ico('phone', 13)}</button></div><div style="font-size:10px;color:var(--text-3);">${c}</div></td>
+                  <td class="td-num">${r}</td>
+                  <td class="td-num"><span class="td-link" onclick="openWaybillList('${n} · 派送中', ${ing})">${ing}</span></td>
+                  <td class="td-num"><span class="td-link" onclick="openWaybillList('${n} · 派送失败', ${f})">${f}</span></td>
+                  <td class="td-num">${ok}</td>
+                </tr>`).join('')}</tbody>
+              </table></div>
+            `}
+          ` : `
+            <div class="tbl-wrap"><table class="dt">
+              <thead><tr><th>网点</th><th class="td-num">签收进度</th><th class="td-num">未签收</th><th class="td-num">已签收</th><th class="td-num">应签收</th></tr></thead>
+              <tbody>${getActiveStores().map(s => `<tr>
+                <td style="font-weight:600;">${s.name.replace('上海','')}</td>
+                <td class="td-num">${((s.signDone/s.signTotal)*100).toFixed(1)}%</td>
+                <td class="td-num" style="color:var(--brand);">${s.signUn}</td>
+                <td class="td-num">${fmt(s.signDone)}</td>
+                <td class="td-num">${fmt(s.signTotal)}</td>
+              </tr>`).join('')}</tbody>
+            </table></div>
+          `}
+        </div>
+      </div>
+    `;
+  }
+
+  // 6. Arrive Progress Detail
+  if (sp.type === 'arriveDetail') {
+    return `
+      <div class="page-scroll">
+        <div class="card">
+          <div class="sec-hd"><div class="sec-title">未到件详情</div></div>
+          <div class="grid-4" style="text-align:center;">
+            <div class="stat-tile"><div class="stat-val num" style="font-size:15px;">${fmt(d.arriveUn)}</div><div style="font-size:10px;color:var(--text-3);">已发未到</div></div>
+            <div class="stat-tile clickable" onclick="${multi?"showToast('多店视角不支持运单下钻')":"openWaybillList('发件未发车运单', 52)"}"><div class="stat-val red num" style="font-size:15px;">52</div><div style="font-size:10px;color:var(--brand);">发件未发车</div></div>
+            <div class="stat-tile clickable" onclick="${multi?"showToast('多店视角不支持运单下钻')":"openWaybillList('在途运单', 210)"}"><div class="stat-val red num" style="font-size:15px;">210</div><div style="font-size:10px;color:var(--brand);">在途</div></div>
+            <div class="stat-tile clickable" onclick="${multi?"showToast('多店视角不支持运单下钻')":"openWaybillList('到车未到件运单', 176)"}"><div class="stat-val red num" style="font-size:15px;">176</div><div style="font-size:10px;color:var(--brand);">到车未到件</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="sec-hd"><div class="sec-title">${multi ? '网点到件进度' : '车辆进度'}</div></div>
+          ${!multi ? `
+            <div class="tbl-wrap"><table class="dt">
+              <thead><tr><th>车牌号 / 状态</th><th class="td-num">中心发件</th><th class="td-num">到车未到件</th><th class="td-num">预计到达</th></tr></thead>
+              <tbody>${[['PRS4811','陈师傅','138-7766-1122','已到达准点','badge-green',5763,64,'05:35'],['沪B·K7752','王师傅','139-8877-2233','已到达晚点','badge-red',4210,112,'07:12'],['沪D·M6634','李师傅','136-9988-3344','运输中','badge-blue',3180,0,'19:00']].map(([pl,dr,ph,st,bg,sent,un,eta]) => `<tr>
+                <td><div style="font-weight:700;display:flex;align-items:center;gap:4px;">${pl} <button style="color:var(--green);" onclick="openCallDialog('${dr}(${pl})','${ph}')">${ico('phone', 13)}</button></div><span class="badge ${bg}" style="margin-top:2px;">${st}</span></td>
+                <td class="td-num"><span class="td-link" onclick="openWaybillList('${pl} · 中心发件明细', ${sent})">${fmt(sent)}</span></td>
+                <td class="td-num"><span class="td-link" onclick="openWaybillList('${pl} · 到车未到件', ${un})">${un}</span></td>
+                <td class="td-num">${eta}</td>
+              </tr>`).join('')}</tbody>
+            </table></div>
+          ` : `
+            <div class="tbl-wrap"><table class="dt">
+              <thead><tr><th>网点</th><th class="td-num">到件进度</th><th class="td-num">未到件</th><th class="td-num">已到件</th><th class="td-num">应到件</th></tr></thead>
+              <tbody>${getActiveStores().map(s => `<tr>
+                <td style="font-weight:600;">${s.name.replace('上海','')}</td>
+                <td class="td-num">${((s.arriveDone/s.arriveTotal)*100).toFixed(1)}%</td>
+                <td class="td-num" style="color:var(--brand);">${s.arriveUn}</td>
+                <td class="td-num">${fmt(s.arriveDone)}</td>
+                <td class="td-num">${fmt(s.arriveTotal)}</td>
+              </tr>`).join('')}</tbody>
+            </table></div>
+          `}
+        </div>
+      </div>
+    `;
+  }
+
+  // 7. Waybill List Generic Drill-down
+  if (sp.type === 'waybillList') {
+    const count = p.count || 20;
+    const rows = Array.from({ length: Math.min(12, Math.max(4, count)) }, (_, i) => ({
+      no: `6800${691982 + i * 137}${10 + i}`,
+      src: ['TIKTOK-OW', 'TIKTOK', 'SHEIN', 'TEMU'][i % 4],
+      time: `2026-11-26 ${String(10 + (i % 6)).padStart(2,'0')}:${String(12 + i * 3).padStart(2,'0')}`
+    }));
+    return `
+      <div style="background:#fff;padding:10px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;">
+        <span style="font-size:12px;color:var(--text-2);">共 <strong class="num" style="color:var(--brand);">${fmt(count)}</strong> 票运单</span>
+        <button class="badge badge-red" style="padding:5px 10px;" onclick="copyText('${rows.map(r=>r.no).join(', ')}','已一键复制全部运单号')">一键复制单号</button>
+      </div>
+      <div class="page-scroll">
+        <div class="card" style="padding:0;overflow:hidden;">
+          <table class="dt">
+            <thead><tr><th>运单号</th><th>订单来源</th><th class="td-num">更新时间</th></tr></thead>
+            <tbody>${rows.map(r => `<tr>
+              <td><span class="td-blue num" style="cursor:pointer;" onclick="openSubpage('waybillTrack','快件跟踪',{code:'${r.no}'})">${r.no}</span><button class="copy-btn" onclick="copyText('${r.no}','已复制')">复制</button></td>
+              <td>${r.src}</td>
+              <td class="td-num" style="color:var(--text-3);font-weight:400;">${r.time}</td>
+            </tr>`).join('')}</tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }
+
+  // 8. Staff Ranking (KPI -> 星级业务员)
+  if (sp.type === 'staffRank') {
+    const mode = p.mode || 'month';
+    return `
+      <div class="page-scroll">
+        <div class="date-strip">
+          <div class="seg-ctrl">
+            <button class="seg-btn ${mode==='day'?'active':''}" onclick="APP_STATE.subpages[${idx}].props.mode='day';renderSubpages()">按日</button>
+            <button class="seg-btn ${mode==='month'?'active':''}" onclick="APP_STATE.subpages[${idx}].props.mode='month';renderSubpages()">按月</button>
+          </div>
+          <span class="date-picker-pill num">2026-11</span>
+        </div>
+        <div class="podium">
+          <div class="podium-card" style="background:#F5F3FF;">
+            <span class="badge badge-blue">No.2 · Lv2</span>
+            <div style="font-size:14px;font-weight:800;margin-top:6px;">林小梅</div>
+            <div class="num" style="font-size:16px;font-weight:800;color:#7C3AED;margin-top:4px;">86.3</div>
+            <div style="font-size:10px;color:var(--text-3);">距下一等级 37</div>
+          </div>
+          <div class="podium-card" style="background:linear-gradient(180deg,#FEF3C7,#FFFBEB);border-color:#FDE68A;">
+            <span class="badge badge-amber">No.1 · Lv1</span>
+            <div style="font-size:15px;font-weight:800;margin-top:6px;">陈志远</div>
+            <div class="num" style="font-size:20px;font-weight:800;color:#D97706;margin-top:4px;">96.3</div>
+            <div style="font-size:10px;color:var(--text-3);">距下一等级 37</div>
+          </div>
+          <div class="podium-card" style="background:#FFF7ED;">
+            <span class="badge badge-red">No.3 · Lv3</span>
+            <div style="font-size:14px;font-weight:800;margin-top:6px;">王建国</div>
+            <div class="num" style="font-size:16px;font-weight:800;color:#EA580C;margin-top:4px;">76.3</div>
+            <div style="font-size:10px;color:var(--text-3);">距下一等级 37</div>
+          </div>
+        </div>
+        <div class="card" style="padding:0;overflow:hidden;">
+          <table class="dt">
+            <thead><tr><th>排名</th><th>业务员</th><th class="td-num">当前得分</th><th class="td-num">距下一等级</th></tr></thead>
+            <tbody>${[[4,'杨洋','JT0178','Lv2',90.2,48],[5,'赵敏','JT0179','Lv3',88.6,52],[6,'孙浩','JT0243','Lv2',86.4,61],[7,'周怡然','JT0312','Lv2',84.9,42],[8,'吴淑欣','JT0289','Lv2',83.2,56],[9,'郑凯杰','JT0356','Lv2',81.7,54]].map(([rk,nm,id,lv,sc,gp]) => `<tr>
+              <td class="num" style="font-weight:700;">${rk}</td>
+              <td><div style="font-weight:700;">${nm} <span class="badge badge-red">${lv}</span></div><div style="font-size:10px;color:var(--text-3);">ID ${id}</div></td>
+              <td class="td-num" style="font-size:14px;">${sc}</td>
+              <td class="td-num" style="color:var(--text-3);">${gp}</td>
+            </tr>`).join('')}</tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }
+
+  // 9. Volume Detail (收件/派件/签收)
+  if (sp.type === 'volumeDetail') {
+    const tab = p.tab || 'pickup';
+    const map = {
+      pickup: { title: '总收件量', val: d.pickupDone, yest: 1084, rate: '+5.3%', trend: [980, 1020, 1060, 995, 1110, 1084, d.pickupDone] },
+      deliver: { title: '总派件量', val: d.deliverTotal, yest: 3674, rate: '+5.1%', trend: [3709, 3341, 3524, 3055, 4488, 3674, d.deliverTotal] },
+      sign: { title: '总签收量', val: d.signDone, yest: 3642, rate: '+0.4%', trend: [3647, 2591, 2868, 3144, 4325, 3642, d.signDone] }
+    }[tab];
+    return `
+      <div style="background:#fff;padding:10px 14px;border-bottom:1px solid var(--border);display:flex;justify-content:center;flex-shrink:0;">
+        <div class="seg-ctrl">
+          ${[['pickup','收件量'],['deliver','派件量'],['sign','签收量']].map(([k, lb]) =>
+            `<button class="seg-btn ${tab===k?'active':''}" onclick="APP_STATE.subpages[${idx}].props.tab='${k}';renderSubpages()">${lb}</button>`
+          ).join('')}
+        </div>
+      </div>
+      <div class="page-scroll">
+        <div class="card" style="text-align:center;">
+          <div style="font-size:12px;color:var(--text-3);">${map.title}</div>
+          <div style="display:flex;align-items:baseline;justify-content:center;gap:6px;margin:6px 0;">
+            <span class="num" style="font-size:30px;font-weight:800;">${fmt(map.val)}</span>
+            <span class="badge badge-green">${map.rate}</span>
+          </div>
+          <div style="font-size:12px;color:var(--text-3);">昨日同期 ${fmt(map.yest)}</div>
+        </div>
+        <div class="card">
+          <div class="sec-hd"><div class="sec-title">近七天走势</div></div>
+          ${svgLineChart(['11-20','11-21','11-22','11-23','11-24','11-25','11-26'], [{ color: '#E60012', fill: true, data: map.trend }], 145)}
+        </div>
+        <div class="card">
+          <div class="sec-hd"><div class="sec-title">业务员排名 TOP5</div><span class="sec-more">今日 / 昨日</span></div>
+          <div class="tbl-wrap"><table class="dt">
+            <thead><tr><th>#</th><th>业务员</th><th class="td-num">今日票数</th><th class="td-num">昨日同期</th></tr></thead>
+            <tbody>${[['YOYI - ERNY',312,296],['YOYI PKNS 14',284,270],['YOYI - AMMAR 19',246,238],['NURHANANI BINTI',215,204],['MUHAMMAD SHAFIE',198,186]].map(([nm,t,y],i)=>`<tr><td>${i+1}</td><td style="font-weight:600;">${nm}</td><td class="td-num">${t}</td><td class="td-num" style="color:var(--text-3);">${y}</td></tr>`).join('')}</tbody>
+          </table></div>
+        </div>
+      </div>
+    `;
+  }
+
+  // 10. Order Analysis
+  if (sp.type === 'orderAnalysis') {
+    return `
+      <div class="page-scroll">
+        <div class="card" style="text-align:center;">
+          <div style="font-size:12px;color:var(--text-3);">今日实际单量</div>
+          <div style="display:flex;align-items:baseline;justify-content:center;gap:6px;margin:6px 0;">
+            <span class="num" style="font-size:30px;font-weight:800;">2,577</span>
+            <span class="badge badge-green">+15.09%</span>
+          </div>
+          <div class="grid-3" style="margin-top:10px;border-top:1px solid var(--border);padding-top:10px;">
+            <div><div style="font-size:11px;color:var(--text-3);">月总量</div><div class="num" style="font-weight:700;">274,156</div></div>
+            <div><div style="font-size:11px;color:var(--text-3);">昨日同期</div><div class="num" style="font-weight:700;">3,035</div></div>
+            <div><div style="font-size:11px;color:var(--text-3);">月日均量</div><div class="num" style="font-weight:700;">10,966</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="sec-hd"><div class="sec-title">订单走势（近七天）</div></div>
+          ${svgLineChart(['11-20','11-21','11-22','11-23','11-24','11-25','11-26'], [{ color: '#E60012', fill: true, data: [8907, 7919, 7501, 10945, 10867, 9412, 8640] }], 140)}
+        </div>
+        <div class="card">
+          <div class="sec-hd"><div class="sec-title">订单来源 TOP5</div></div>
+          ${[['TIKTOK-OW',2309,90],['TIKTOK',261,20],['TT-RETURN',7,5]].map(([k,v,w]) => `
+            <div style="margin-bottom:10px;">
+              <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><span style="font-weight:600;">${k}</span><strong class="num">${fmt(v)}</strong></div>
+              <div class="pbar"><div class="pbar-fill" style="width:${w}%"></div></div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  // 11. Efficiency Detail
+  if (sp.type === 'efficiencyDetail') {
+    const tab = p.tab || 'pickup';
+    const isP = tab === 'pickup';
+    return `
+      <div style="background:#fff;padding:10px 14px;border-bottom:1px solid var(--border);display:flex;justify-content:center;flex-shrink:0;">
+        <div class="seg-ctrl">
+          <button class="seg-btn ${isP?'active':''}" onclick="APP_STATE.subpages[${idx}].props.tab='pickup';renderSubpages()">收件效能</button>
+          <button class="seg-btn ${!isP?'active':''}" onclick="APP_STATE.subpages[${idx}].props.tab='deliver';renderSubpages()">派件效能</button>
+        </div>
+      </div>
+      <div class="page-scroll">
+        <div class="card">
+          <div class="sec-hd"><div class="sec-title">数据概况</div></div>
+          <div class="grid-3" style="text-align:center;">
+            <div class="stat-tile"><div class="stat-val num">${isP?19:73}</div><div style="font-size:11px;color:var(--text-3);">${isP?'收件人数':'派件人数'}</div></div>
+            <div class="stat-tile"><div class="stat-val red num">${isP?'73.8':'154.1'}</div><div style="font-size:11px;color:var(--text-3);">平均效能</div></div>
+            <div class="stat-tile"><div class="stat-val num">${isP?'1,403':'11,248'}</div><div style="font-size:11px;color:var(--text-3);">${isP?'收件票数':'派件票数'}</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="sec-hd"><div class="sec-title">效能趋势</div></div>
+          ${svgLineChart(['11-20','11-21','11-22','11-23','11-24','11-25','11-26'], [
+            { color: '#E60012', fill: true, data: isP ? [103,128,71,202,118,156,74] : [170,176,233,162,175,175,154] },
+            { color: '#2563EB', data: isP ? [56,37,32,44,48,45,19] : [76,69,58,88,90,89,73] }
+          ], 145)}
+        </div>
+        <div class="card">
+          <div class="sec-hd"><div class="sec-title">效能明细</div></div>
+          <div class="tbl-wrap"><table class="dt">
+            <thead><tr><th>#</th><th>业务员</th><th class="td-num">票数</th><th class="td-num">占比</th></tr></thead>
+            <tbody>${(isP ? [['HANIM BIN MOHD SOPI',722,'51.46%'],['ECP MBE TAMBUN',641,'45.69%'],['SGR VERVEA',40,'2.85%']] : [['AIMAN BIN HAIKAL',2922,'25.98%'],['MUHAMAD SYAMIL',351,'3.12%'],['LIM CHONG SENG',318,'2.83%']]).map(([nm,v,pct],i) => `<tr><td>${i+1}</td><td style="font-weight:600;">${nm}</td><td class="td-num">${fmt(v)}</td><td class="td-num">${pct}</td></tr>`).join('')}</tbody>
+          </table></div>
+        </div>
+      </div>
+    `;
+  }
+
+  // 12. Real-time Stay & SLA+2
+  if (sp.type === 'stayDetail') {
+    const donut = svgDonut([
+      { value: 121, color: '#10B981' },
+      { value: 27, color: '#F59E0B' },
+      { value: 21, color: '#F97316' },
+      { value: 63, color: '#E60012' }
+    ], '总票量', '232');
+    return `
+      <div class="page-scroll">
+        <div class="card">
+          <div class="sec-hd"><div class="sec-title">在仓超 48H 分布</div></div>
+          <div style="display:flex;align-items:center;gap:14px;">
+            ${donut}
+            <div style="flex:1;font-size:12px;line-height:1.9;">
+              <div style="display:flex;justify-content:space-between;"><span><i style="display:inline-block;width:8px;height:8px;border-radius:2px;background:#10B981;margin-right:5px;"></i>48-72h</span><strong class="num">121 (52.1%)</strong></div>
+              <div style="display:flex;justify-content:space-between;"><span><i style="display:inline-block;width:8px;height:8px;border-radius:2px;background:#F59E0B;margin-right:5px;"></i>72-96h</span><strong class="num">27 (11.6%)</strong></div>
+              <div style="display:flex;justify-content:space-between;"><span><i style="display:inline-block;width:8px;height:8px;border-radius:2px;background:#F97316;margin-right:5px;"></i>96-120h</span><strong class="num">21 (9.1%)</strong></div>
+              <div style="display:flex;justify-content:space-between;"><span><i style="display:inline-block;width:8px;height:8px;border-radius:2px;background:#E60012;margin-right:5px;"></i>≥120h</span><strong class="num">63 (27.2%)</strong></div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="sec-hd"><div class="sec-title">SLA+2 票量</div><span class="sec-more">点击查看运单</span></div>
+          <div class="grid-3" style="text-align:center;">
+            <div class="stat-tile"><div class="stat-val num">6</div><div style="font-size:11px;color:var(--text-3);">总票量</div></div>
+            <div class="stat-tile clickable" onclick="openWaybillList('SLA+2 已到未派运单', 5)"><div class="stat-val red num">5</div><div style="font-size:11px;color:var(--brand);">已到未派 &gt;</div></div>
+            <div class="stat-tile clickable" onclick="openWaybillList('SLA+2 已派未签运单', 1)"><div class="stat-val red num">1</div><div style="font-size:11px;color:var(--brand);">已派未签 &gt;</div></div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  // 13. CS Subpages (Tickets, Missed Scan, Claim)
+  if (sp.type === 'ticketDetail') {
+    const tab = p.tab || 'wait';
+    const items = [
+      { no: '650893083994', tag: 'Urge Parcel', dur: '1小时3分钟', time: '2026-11-26 14:53:48' },
+      { no: '680082295617710', tag: 'Urge Parcel', dur: '0小时32分钟', time: '2026-11-26 15:25:37' },
+      { no: '632205203892', tag: 'General Inquiry', dur: '0小时14分钟', time: '2026-11-26 15:42:48' }
+    ];
+    return `
+      <div style="background:#fff;padding:10px 14px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-shrink:0;">
+        <div class="seg-ctrl">
+          <button class="seg-btn ${tab==='wait'?'active':''}" onclick="APP_STATE.subpages[${idx}].props.tab='wait';renderSubpages()">待响应 (3)</button>
+          <button class="seg-btn ${tab==='end'?'active':''}" onclick="APP_STATE.subpages[${idx}].props.tab='end';renderSubpages()">待完结 (4)</button>
+        </div>
+        <button class="badge badge-red" onclick="copyText('${items.map(i=>i.no).join(', ')}','已一键复制工单单号')">一键复制</button>
+      </div>
+      <div class="page-scroll">
+        ${items.map(it => `
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <div><span class="td-blue num" onclick="openSubpage('waybillTrack','快件跟踪',{code:'${it.no}'})">${it.no}</span><button class="copy-btn" onclick="copyText('${it.no}')">复制</button></div>
+              <span class="badge badge-blue">${it.dur}</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-3);">
+              <span>(${it.tag})</span><span>${it.time}</span>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  if (sp.type === 'missedScanDetail') {
+    const rows = [
+      ['JT2839475610','现结','TIKTOK'],
+      ['JT2839475611','月结','SHEIN'],
+      ['JT2839475612','到付','TEMU'],
+      ['JT2839475613','现结','TIKTOK']
+    ];
+    return `
+      <div style="background:#fff;padding:10px 14px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-shrink:0;">
+        <span style="font-size:13px;font-weight:700;">可补揽收 (${d.missedScan})</span>
+        <button class="badge badge-red" onclick="copyText('${rows.map(r=>r[0]).join(', ')}','已复制全部漏扫单号')">一键复制</button>
+      </div>
+      <div class="page-scroll">
+        <div class="card" style="padding:0;overflow:hidden;">
+          <table class="dt">
+            <thead><tr><th>运单号</th><th>结算方式</th><th class="td-num">订单来源</th></tr></thead>
+            <tbody>${rows.map(([no,m,src]) => `<tr>
+              <td><span class="td-blue num">${no}</span><button class="copy-btn" onclick="copyText('${no}')">复制</button></td>
+              <td>${m}</td><td class="td-num">${src}</td>
+            </tr>`).join('')}</tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }
+
+  if (sp.type === 'claimDetail') {
+    const rows = [
+      ['SGR282','680021563237412','Sub'],
+      ['SGR282','684200134512334','Sub'],
+      ['SGR282','680002663217911','Main'],
+      ['SGR282','680052779667018','Sub']
+    ];
+    return `
+      <div class="page-scroll">
+        <div class="card" style="padding:0;overflow:hidden;">
+          <table class="dt">
+            <thead><tr><th>网点</th><th>运单号</th><th class="td-num">责任类型</th></tr></thead>
+            <tbody>${rows.map(([st,no,tp]) => `<tr>
+              <td style="font-weight:600;">${st}</td>
+              <td><span class="td-blue num">${no}</span><button class="copy-btn" onclick="copyText('${no}')">复制</button></td>
+              <td class="td-num"><span class="badge ${tp==='Main'?'badge-red':'badge-amber'}">${tp}</span></td>
+            </tr>`).join('')}</tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }
+
+  // 14. Finance Subpages (Withdraw, Records, Bank, Fine, COD Rank, Settlement, ClientRev, OpCost)
+  if (sp.type === 'withdrawApply') {
+    return `
+      <div class="page-scroll">
+        <div class="card">
+          <div class="form-group"><label class="form-label">开户财务中心</label><input class="form-input" value="MYHQ" disabled></div>
+          <div class="form-group"><label class="form-label">提现账户 ID</label><input class="form-input num" value="KUJ.001666666620240722" disabled></div>
+          <div class="grid-2">
+            <div class="form-group"><label class="form-label">账户当前余额</label><input class="form-input num" value="382,715.55" disabled></div>
+            <div class="form-group"><label class="form-label">可提现余额</label><input class="form-input num" value="1,000.00" disabled></div>
+          </div>
+          <div class="form-group"><label class="form-label">收款方式 / 开户行</label><input class="form-input" value="预付款账户绑定卡 · UOB Bank (尾号2121)" disabled></div>
+          <div class="form-group"><label class="form-label"><span style="color:var(--brand);">*</span> 提现金额 (RM)</label><input id="wd-amount" type="number" class="form-input num" placeholder="请输入提现金额（≤ 1,000.00）" value="500"></div>
+          <div class="form-group">
+            <label class="form-label"><span style="color:var(--brand);">*</span> 费用子类型</label>
+            <select id="wd-type" class="form-input">
+              <option value="Withdrawal(提现)">Withdrawal(提现)</option>
+              <option value="Transfer to COD account(转COD预付款)">Transfer to COD account(转COD预付款)</option>
+            </select>
+          </div>
+          <div class="form-group"><label class="form-label">备注</label><textarea id="wd-note" class="form-input" rows="2" placeholder="可选填写备注说明"></textarea></div>
+          <div style="display:flex;gap:10px;margin-top:8px;">
+            <button class="btn-secondary" onclick="closeSubpage()">关闭</button>
+            <button class="btn-primary" onclick="submitWithdrawForm()">提交申请</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  if (sp.type === 'withdrawRecords') {
+    return `
+      <div class="page-scroll">
+        ${APP_STATE.withdrawRecords.map(r => `
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <div>
+                <div style="font-size:11px;color:var(--text-3);">提现金额</div>
+                <div class="num" style="font-size:20px;font-weight:800;">${r.amount}</div>
+              </div>
+              <span class="badge ${r.badge}">${r.status}</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-3);">
+              <span>${r.time}</span><span>${r.type}</span>
+            </div>
+            ${r.reason ? `<div style="margin-top:8px;padding:8px 10px;border-radius:8px;background:#FEF2F2;color:#B91C1C;font-size:11px;">驳回原因：${r.reason}</div>` : ''}
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  if (sp.type === 'bankDetail') {
+    return `
+      <div class="page-scroll">
+        <div class="card">
+          <div class="sec-hd"><div class="sec-title">收支明细</div><button class="sec-action" onclick="openSubpage('withdrawApply','提现申请')">去提现</button></div>
+          ${[
+            ['Delivery fee payable(应付派件费)', 'Main revenue(主营收入)', '+14,604.00', true],
+            ['Pickup commission fee(取件提成费)', 'Main revenue(主营收入)', '+1,099.62', true],
+            ['DUITNOW payment(DUITNOW缴款)', 'Reload(充值)', '+72.30', true],
+            ['Base Rate(应收成本运费)', 'Main revenue(主营收入)', '-357.00', false],
+            ['Delivery DFOD receivable(应收派件到付)', 'Main revenue(主营收入)', '-135.30', false]
+          ].map(([t, s, v, pos]) => `
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);">
+              <div><div style="font-size:12px;font-weight:700;">${t}</div><div style="font-size:11px;color:var(--text-3);">${s}</div></div>
+              <span class="num" style="font-weight:800;color:${pos?'var(--green)':'var(--brand)'};">${v}</span>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  if (sp.type === 'fineDetail') {
+    return `
+      <div class="page-scroll">
+        <div class="card" style="padding:0;overflow:hidden;">
+          <table class="dt">
+            <thead><tr><th>#</th><th>子费用类型</th><th class="td-num">金额</th><th class="td-num">占比</th></tr></thead>
+            <tbody>${[
+              [1,'Non E-Commerce Damages','-2,440.5','72.15%'],
+              [2,'Arbitration Damage','-351.27','10.38%'],
+              [3,'Arbitration Batch Claim','-208.8','6.17%'],
+              [4,'Arbitration Lost','-141.78','4.19%'],
+              [5,'Subline Delivery Damages','-90.0','2.66%'],
+              [6,'Arbitration Delay','-50.34','1.49%']
+            ].map(([i,t,v,r]) => `<tr><td>${i}</td><td style="font-weight:600;">${t}</td><td class="td-num" style="color:var(--brand);">${v}</td><td class="td-num">${r}</td></tr>`).join('')}</tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }
+
+  if (sp.type === 'codRank') {
+    return `
+      <div class="page-scroll">
+        <div class="card" style="padding:0;overflow:hidden;">
+          <table class="dt">
+            <thead><tr><th>#</th><th>收派员编码 / 姓名</th><th class="td-num">应收</th><th class="td-num">未收</th></tr></thead>
+            <tbody>${[
+              [1,'SGR2827551 / EMPIRE MUHAM','2,388.78','1,644.06'],
+              [2,'SGR2827501 / LEGACY MUHAMMA','1,639.32','1,606.59'],
+              [3,'SGR2827226 / QAILISHSAR','2,684.96','1,518.85'],
+              [4,'SGR2827678 / QAILISHAR AHMAD','2,181.95','1,231.23'],
+              [5,'SGR2827156 / MOHAMMAD AFIQ','1,146.09','1,146.09'],
+              [6,'SGR2827560 / NURISWAN','2,534.28','1,136.75']
+            ].map(([i,n,a,b]) => `<tr><td>${i}</td><td style="font-weight:600;">${n}</td><td class="td-num">${a}</td><td class="td-num" style="color:var(--brand);">${b}</td></tr>`).join('')}</tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }
+
+  if (sp.type === 'settlementDetail') {
+    const tab = p.tab || 'income';
+    const isInc = tab === 'income';
+    return `
+      <div style="background:#fff;padding:10px 14px;border-bottom:1px solid var(--border);display:flex;justify-content:center;flex-shrink:0;">
+        <div class="seg-ctrl">
+          <button class="seg-btn ${isInc?'active':''}" onclick="APP_STATE.subpages[${idx}].props.tab='income';renderSubpages()">收入</button>
+          <button class="seg-btn ${!isInc?'active':''}" onclick="APP_STATE.subpages[${idx}].props.tab='expense';renderSubpages()">支出</button>
+        </div>
+      </div>
+      <div class="page-scroll">
+        <div class="card">
+          <div class="sec-hd"><div class="sec-title">${isInc?'总收入概览':'总支出概览'}</div><span class="sec-more">RM（单位）</span></div>
+          <div class="grid-2" style="margin-bottom:10px;">
+            <div class="stat-tile"><div style="font-size:11px;color:var(--text-3);">${isInc?'总收入':'总支出'}</div><div class="num" style="font-size:18px;font-weight:800;color:${isInc?'var(--green)':'var(--brand)'};">${isInc?'13,328.63':'-3,696.62'}</div></div>
+            <div class="stat-tile"><div style="font-size:11px;color:var(--text-3);">本月日均</div><div class="num" style="font-size:18px;font-weight:800;">${isInc?'18,766.03':'-1,240.30'}</div></div>
+          </div>
+          ${svgLineChart(['11-20','11-21','11-22','11-23','11-24','11-25','11-26'], [{ color: '#E60012', fill: true, data: isInc ? [16800,14100,15200,18500,19200,18800,13328] : [2100,2050,600,900,2300,1100,3696] }], 135)}
+        </div>
+        <div class="card">
+          <div class="sec-hd"><div class="sec-title">${isInc?'收入分布':'支出分布'}</div></div>
+          ${(isInc ? [['派件提成','12,162.31',91],['平台取件提成','922.86',7],['奖罚费用','243.46',2]] : [['奖罚费用','-3,382.69',91],['成本运费','-187.10',5],['派件提成','-84.35',2]]).map(([k,v,w]) => `
+            <div style="margin-bottom:10px;">
+              <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><span style="font-weight:600;">${k}</span><strong class="num">${v} (${w}%)</strong></div>
+              <div class="pbar"><div class="pbar-fill" style="width:${w}%"></div></div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  if (sp.type === 'clientRevDetail') {
+    return `
+      <div class="page-scroll">
+        <div class="card">
+          <div class="sec-hd"><div class="sec-title">客户营收概览</div></div>
+          <div style="display:flex;align-items:center;gap:14px;">
+            ${svgDonut([{ value: 254.07, color: '#F59E0B' }], '总金额', '254.07')}
+            <div style="font-size:12px;line-height:1.9;flex:1;">
+              <div>现结总运费：<strong class="num">254.07</strong> (100%)</div>
+              <div>月结总运费：<strong class="num">0.00</strong></div>
+              <div>总票数 / 总重量：<strong class="num">47票 / 64.38kg</strong></div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="sec-hd"><div class="sec-title">大客户运费排名 (TOP3)</div></div>
+          <div class="tbl-wrap"><table class="dt">
+            <thead><tr><th>#</th><th>客户编码 / 简称</th><th class="td-num">票数 / 运费</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td>JTMY038572 / BBW</td><td class="td-num">31票 · 155.08</td></tr>
+              <tr><td>2</td><td>JTMY033019 / CAMERON FRESH</td><td class="td-num">3票 · 16.50</td></tr>
+              <tr><td>3</td><td>JTMY027058 / WQ SUCCESS</td><td class="td-num">1票 · 4.90</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+      </div>
+    `;
+  }
+
+  if (sp.type === 'opCostDetail') {
+    return `
+      <div class="page-scroll">
+        <div class="card">
+          <div class="sec-hd"><div class="sec-title">网点运营成本 (2026-11)</div></div>
+          <div class="num" style="font-size:26px;font-weight:800;color:var(--brand);margin-bottom:10px;">RM 0.00</div>
+          <div class="tbl-wrap"><table class="dt">
+            <thead><tr><th>费用项</th><th class="td-num">运营成本</th><th class="td-num">单票预估</th></tr></thead>
+            <tbody>${['场地租金','固定人员工资','车辆成本','驿站支出','其他成本','合计'].map(k => `<tr><td style="font-weight:600;">${k}</td><td class="td-num">0.0</td><td class="td-num">0.0</td></tr>`).join('')}</tbody>
+          </table></div>
+        </div>
+      </div>
+    `;
+  }
+
+  return `<div class="page-scroll"><div class="empty-box">暂无内容</div></div>`;
+}
+
+/* ======================== 11. MODALS & INTERACTIONS ======================== */
+function openModal(html, centered = false) {
+  const mask = document.getElementById('modal-mask');
+  mask.className = 'modal-mask open' + (centered ? ' center' : '');
+  mask.innerHTML = html;
+}
+function closeModal() {
+  const mask = document.getElementById('modal-mask');
+  mask.classList.remove('open');
+  mask.innerHTML = '';
+}
+
+function openStoreSwitcher(mode = APP_STATE.switcherMode) {
+  APP_STATE.switcherMode = mode;
+  window.__draftStores = [...APP_STATE.selectedStoreIds];
+  renderStoreSwitcherSheet('');
+}
+
+function renderStoreSwitcherSheet(keyword = '') {
+  const kw = keyword.trim().toLowerCase();
+  const mode = APP_STATE.switcherMode;
+  const filtered = STORES.filter(s => !kw || s.name.toLowerCase().includes(kw) || s.id.toLowerCase().includes(kw));
+  const allChecked = window.__draftStores.length === STORES.length;
+
+  openModal(`
+    <div class="sheet">
+      <div class="sheet-hd">
+        <div class="sheet-title">${mode === 'multi' ? '选择网点' : '选择查看范围'}</div>
+        <button onclick="closeModal()" style="color:var(--text-3);">${ico('close', 20)}</button>
+      </div>
+      <div style="padding:10px 16px 0;">
+        <div class="seg-ctrl" style="width:100%;display:grid;grid-template-columns:1fr 1fr;margin-bottom:10px;">
+          <button class="seg-btn ${mode==='multi'?'active':''}" onclick="APP_STATE.switcherMode='multi';renderStoreSwitcherSheet('${keyword}')">授权网点（多店老板）</button>
+          <button class="seg-btn ${mode==='org'?'active':''}" onclick="APP_STATE.switcherMode='org';renderStoreSwitcherSheet('${keyword}')">组织层级（片区/总部）</button>
+        </div>
+        <div class="search-box" style="margin-bottom:8px;">
+          <span style="color:#9CA3AF;display:flex;">${ico('search', 15)}</span>
+          <input type="text" placeholder="搜索片区或网点名称..." value="${keyword}" oninput="renderStoreSwitcherSheet(this.value)">
+        </div>
+      </div>
+      <div class="sheet-body" style="padding-top:4px;">
+        ${mode === 'multi' ? `
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:#F8F9FB;border-radius:10px;margin-bottom:8px;">
+            <span class="num" style="font-size:13px;font-weight:700;">已选 ${window.__draftStores.length} / ${STORES.length} 个网点</span>
+            <button style="font-size:12px;color:var(--brand);font-weight:700;" onclick="toggleAllDraftStores()">${allChecked ? '取消全选' : '全选查看汇总'}</button>
+          </div>
+          ${filtered.map(s => {
+            const checked = window.__draftStores.includes(s.id);
+            return `
+              <button style="width:100%;display:flex;align-items:center;justify-content:space-between;padding:12px 6px;border-bottom:1px solid var(--border);text-align:left;" onclick="toggleDraftStore('${s.id}')">
+                <div style="display:flex;align-items:center;gap:10px;">
+                  <span style="width:20px;height:20px;border-radius:50%;border:1.8px solid ${checked?'var(--brand)':'#D1D5DB'};background:${checked?'var(--brand)':'#fff'};color:#fff;display:flex;align-items:center;justify-content:center;">${checked?ico('check',12):''}</span>
+                  <div>
+                    <div style="font-size:13px;font-weight:700;">${s.name}</div>
+                    <div style="font-size:11px;color:var(--text-3);">${s.id} · KPI ${s.kpi}分 (${s.status})</div>
+                  </div>
+                </div>
+                <span class="badge ${s.status==='卓越'?'badge-green':s.status==='优秀'?'badge-blue':'badge-amber'}">${s.status}</span>
+              </button>
+            `;
+          }).join('')}
+        ` : `
+          <div style="font-size:12px;font-weight:700;color:var(--brand);margin-bottom:8px;">华东片区 · 上海代理区</div>
+          <button style="width:100%;padding:12px;border-radius:10px;background:#FFF1F2;border:1px solid #FECDD3;text-align:left;font-weight:700;color:var(--brand);margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;" onclick="applyOrgScope('all')">
+            <span>汇总 · 华东片区（全部 ${STORES.length} 个网点）</span>
+            <span class="badge badge-red">片区汇总</span>
+          </button>
+          <div style="font-size:11px;color:var(--text-3);margin-bottom:6px;">下钻至单网点</div>
+          ${filtered.map(s => `
+            <button style="width:100%;padding:11px 8px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;text-align:left;" onclick="applyOrgScope('${s.id}')">
+              <span style="font-size:13px;font-weight:600;">· ${s.name}</span>
+              <span style="font-size:11px;color:var(--text-3);">KPI ${s.kpi} ${ico('chevR', 13)}</span>
+            </button>
+          `).join('')}
+        `}
+      </div>
+      ${mode === 'multi' ? `
+      <div class="sheet-ft">
+        <button class="btn-secondary" onclick="closeModal()">取消</button>
+        <button class="btn-primary" onclick="applyDraftStores()">确定查看</button>
+      </div>` : ''}
+    </div>
+  `);
+}
+
+function toggleAllDraftStores() {
+  if (window.__draftStores.length === STORES.length) {
+    window.__draftStores = [STORES[0].id];
+  } else {
+    window.__draftStores = STORES.map(s => s.id);
+  }
+  renderStoreSwitcherSheet('');
+}
+function toggleDraftStore(id) {
+  const idx = window.__draftStores.indexOf(id);
+  if (idx >= 0) window.__draftStores.splice(idx, 1);
+  else window.__draftStores.push(id);
+  renderStoreSwitcherSheet('');
+}
+function applyDraftStores() {
+  if (!window.__draftStores.length) {
+    showToast('请至少选择一个网点');
+    return;
+  }
+  APP_STATE.selectedStoreIds = [...window.__draftStores];
+  closeModal();
+  syncDemoToolbar();
+  renderApp();
+  showToast(isMultiView() ? `已切换为多店汇总（${APP_STATE.selectedStoreIds.length}个网点）` : `已切换至 ${getAggData().title}`);
+}
+function applyOrgScope(target) {
+  APP_STATE.selectedStoreIds = target === 'all' ? STORES.map(s => s.id) : [target];
+  closeModal();
+  syncDemoToolbar();
+  renderApp();
+  showToast(target === 'all' ? '已切换至华东片区汇总视角' : `已下钻至 ${getAggData().title}`);
+}
+function selectSingleStore(id) {
+  APP_STATE.selectedStoreIds = [id];
+  syncDemoToolbar();
+  renderApp();
+  showToast(`已切换至单店视角：${getAggData().title}`);
+}
+function quickSwitchDemo(mode) {
+  APP_STATE.subpages = [];
+  renderSubpages();
+  if (mode === 'single') APP_STATE.selectedStoreIds = ['SGR282'];
+  else APP_STATE.selectedStoreIds = STORES.map(s => s.id);
+  syncDemoToolbar();
+  renderApp();
+  showToast(mode === 'single' ? '已切换为单网点视角（金桥网点）' : '已切换为多网点汇总视角（6店）');
+}
+function syncDemoToolbar() {
+  const multi = isMultiView();
+  document.querySelectorAll('.demo-btn[data-demo]').forEach(btn => {
+    const t = btn.getAttribute('data-demo');
+    btn.classList.toggle('active', (t === 'single' && !multi) || (t === 'multi' && multi));
+  });
+}
+
+/* Home Metric Config Modal (1~9 items + reorder) */
+function openMetricConfig() {
+  window.__draftMetrics = [...APP_STATE.homeMetrics];
+  renderMetricConfigSheet();
+}
+function renderMetricConfigSheet() {
+  const selected = window.__draftMetrics;
+  const unselected = ALL_METRICS.filter(m => !selected.includes(m.key));
+  openModal(`
+    <div class="sheet">
+      <div class="sheet-hd">
+        <div class="sheet-title">配置首页关注指标 (${selected.length}/9)</div>
+        <button onclick="closeModal()" style="color:var(--text-3);">${ico('close', 20)}</button>
+      </div>
+      <div class="sheet-body">
+        <div style="font-size:11px;color:var(--text-3);margin-bottom:8px;">已选指标（最少 1 个，最多 9 个，可上下调整顺序）</div>
+        ${selected.map((key, i) => {
+          const m = ALL_METRICS.find(x => x.key === key);
+          return `
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:10px;background:#F8F9FB;border-radius:10px;margin-bottom:6px;">
+              <span style="font-size:13px;font-weight:700;">${i + 1}. ${m.label}</span>
+              <div style="display:flex;gap:6px;">
+                <button class="badge badge-gray" onclick="moveDraftMetric(${i},-1)">上移</button>
+                <button class="badge badge-gray" onclick="moveDraftMetric(${i},1)">下移</button>
+                <button class="badge badge-red" onclick="removeDraftMetric('${key}')">移除</button>
+              </div>
+            </div>
+          `;
+        }).join('')}
+        ${unselected.length ? `
+          <div style="font-size:11px;color:var(--text-3);margin:12px 0 8px;">未选指标（点击添加）</div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            ${unselected.map(m => `<button class="chip" onclick="window.__draftMetrics.push('${m.key}');renderMetricConfigSheet()">+ ${m.label}</button>`).join('')}
+          </div>
+        ` : ''}
+      </div>
+      <div class="sheet-ft">
+        <button class="btn-secondary" onclick="closeModal()">取消</button>
+        <button class="btn-primary" onclick="saveMetricConfig()">保存配置</button>
+      </div>
+    </div>
+  `);
+}
+function moveDraftMetric(i, dir) {
+  const j = i + dir;
+  if (j < 0 || j >= window.__draftMetrics.length) return;
+  const arr = window.__draftMetrics;
+  [arr[i], arr[j]] = [arr[j], arr[i]];
+  renderMetricConfigSheet();
+}
+function removeDraftMetric(key) {
+  window.__draftMetrics = window.__draftMetrics.filter(k => k !== key);
+  renderMetricConfigSheet();
+}
+function saveMetricConfig() {
+  if (window.__draftMetrics.length < 1 || window.__draftMetrics.length > 9) {
+    showToast('指标数量需在 1~9 个之间');
+    return;
+  }
+  APP_STATE.homeMetrics = [...window.__draftMetrics];
+  closeModal();
+  renderApp();
+  showToast('首页关注指标配置已保存');
+}
+
+/* Cockpit Tab Config Modal */
+function openCockpitTabConfig() {
+  window.__draftTabs = APP_STATE.cockpitTabs.map(t => ({ ...t }));
+  renderCockpitTabConfigSheet();
+}
+function renderCockpitTabConfigSheet() {
+  openModal(`
+    <div class="sheet">
+      <div class="sheet-hd">
+        <div class="sheet-title">驾驶舱 Tab 展示与排序</div>
+        <button onclick="closeModal()" style="color:var(--text-3);">${ico('close', 20)}</button>
+      </div>
+      <div class="sheet-body">
+        <div style="font-size:11px;color:var(--text-3);margin-bottom:10px;">支持自定义各 Tab 显隐与顺序（至少保留 1 个）</div>
+        ${window.__draftTabs.map((t, i) => `
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:#F8F9FB;border-radius:10px;margin-bottom:8px;">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div class="switch ${t.visible?'on':''}" onclick="toggleDraftTab(${i})"></div>
+              <span style="font-size:13px;font-weight:700;">${t.label}</span>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button class="badge badge-gray" onclick="moveDraftTab(${i},-1)">上移</button>
+              <button class="badge badge-gray" onclick="moveDraftTab(${i},1)">下移</button>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+      <div class="sheet-ft">
+        <button class="btn-secondary" onclick="closeModal()">取消</button>
+        <button class="btn-primary" onclick="saveCockpitTabConfig()">保存</button>
+      </div>
+    </div>
+  `);
+}
+function toggleDraftTab(i) {
+  window.__draftTabs[i].visible = !window.__draftTabs[i].visible;
+  renderCockpitTabConfigSheet();
+}
+function moveDraftTab(i, dir) {
+  const j = i + dir;
+  if (j < 0 || j >= window.__draftTabs.length) return;
+  [window.__draftTabs[i], window.__draftTabs[j]] = [window.__draftTabs[j], window.__draftTabs[i]];
+  renderCockpitTabConfigSheet();
+}
+function saveCockpitTabConfig() {
+  if (!window.__draftTabs.some(t => t.visible)) {
+    showToast('至少保留 1 个驾驶舱 Tab');
+    return;
+  }
+  APP_STATE.cockpitTabs = window.__draftTabs.map(t => ({ ...t }));
+  closeModal();
+  renderApp();
+  showToast('驾驶舱 Tab 配置已生效');
+}
+
+/* Withdraw Password Dialog */
+function submitWithdrawForm() {
+  const amt = parseFloat(document.getElementById('wd-amount')?.value || '0');
+  const type = document.getElementById('wd-type')?.value || 'Withdrawal(提现)';
+  if (!amt || amt <= 0) { showToast('请输入有效的提现金额'); return; }
+  if (amt > 1000) { showToast('提现金额不能超过可提现余额 1,000.00'); return; }
+  window.__pendingWithdraw = { amt: amt.toFixed(2), type };
+  openModal(`
+    <div class="dialog">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <strong style="font-size:15px;">输入支付密码</strong>
+        <button onclick="closeModal()" style="color:var(--text-3);">${ico('close', 18)}</button>
+      </div>
+      <div style="font-size:12px;color:var(--text-2);margin-bottom:10px;">本次提现金额：<strong class="num" style="color:var(--brand);">RM ${amt.toFixed(2)}</strong></div>
+      <input id="pay-pwd" type="password" class="form-input" placeholder="请输入 6 位支付密码（演示任意输入）" style="margin-bottom:14px;">
+      <button class="btn-primary" style="width:100%;" onclick="confirmWithdrawPwd()">确认提交</button>
+    </div>
+  `, true);
+}
+function confirmWithdrawPwd() {
+  const pwd = document.getElementById('pay-pwd')?.value || '';
+  if (pwd.length < 4) { showToast('请输入支付密码'); return; }
+  const w = window.__pendingWithdraw;
+  APP_STATE.withdrawRecords.unshift({
+    id: 'W' + Date.now(), amount: w.amt, time: '刚刚', type: w.type, status: '待网管审核', badge: 'badge-amber'
+  });
+  closeModal();
+  showToast('提现申请已提交，等待审核');
+  openSubpage('withdrawRecords', '提现记录');
+}
+
+/* Misc Interactive Helpers */
+function openCallDialog(name, phone) {
+  openModal(`
+    <div class="dialog" style="text-align:center;">
+      <div style="width:46px;height:46px;border-radius:50%;background:#ECFDF5;color:#10B981;display:flex;align-items:center;justify-content:center;margin:0 auto 10px;">${ico('phone', 22)}</div>
+      <div style="font-size:15px;font-weight:700;margin-bottom:4px;">拨打 ${name}</div>
+      <div class="num" style="font-size:14px;color:var(--text-2);margin-bottom:16px;">${phone}</div>
+      <div style="display:flex;gap:10px;">
+        <button class="btn-secondary" onclick="closeModal()">取消</button>
+        <button class="btn-primary" onclick="closeModal();showToast('正在呼叫 ${name} (${phone})...')">立即呼叫</button>
+      </div>
+    </div>
+  `, true);
+}
+
+function openUnauthModal() {
+  openModal(`
+    <div class="sheet">
+      <div class="sheet-hd"><div class="sheet-title">未授权应用 (7)</div><button onclick="closeModal()">${ico('close', 20)}</button></div>
+      <div class="sheet-body">
+        ${['大客户对账单','车辆GPS轨迹','异常理赔复核','自动化分拣监控','总部考勤报表','片区预算管理','加盟商签约'].map(nm => `
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--border);">
+            <span style="font-size:13px;font-weight:600;">${nm}</span>
+            <button class="badge badge-red" onclick="showToast('已向管理员提交「${nm}」权限申请')">申请开通</button>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `);
+}
+
+function openZhituAssistant() {
+  const d = getAggData();
+  openModal(`
+    <div class="sheet">
+      <div class="sheet-hd"><div class="sheet-title">智兔经营速报</div><button onclick="closeModal()">${ico('close', 20)}</button></div>
+      <div class="sheet-body">
+        <div style="background:#FFF1F2;border:1px solid #FECDD3;border-radius:12px;padding:12px;font-size:12px;line-height:1.65;margin-bottom:12px;">
+          <strong>当前视角：${d.title}</strong><br>
+          • 综合指数 <strong>${d.kpi} 分</strong>，今日订单量 <strong>${fmt(d.orders)}</strong> 票<br>
+          • 揽收进度 <strong>${d.pickupRate}%</strong>，签收进度 <strong>${d.signRate}%</strong><br>
+          • 重点建议：优先处理未调派揽收 <strong>${fmt(d.pickupUnassigned)}</strong> 票与在仓超 48h 留仓 <strong>${fmt(d.stay48h)}</strong> 票。
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <button class="chip active" onclick="closeModal();jumpToCockpit('pickup')">查看揽收进度</button>
+          <button class="chip active" onclick="closeModal();jumpToCockpit('delivery')">查看派签清仓</button>
+          <button class="chip active" onclick="closeModal();openSubpage('alertCenter','预警中心',{filter:'all'})">处理风险预警</button>
+        </div>
+      </div>
+    </div>
+  `);
+}
+
+function openSettingsModal() {
+  openModal(`
+    <div class="sheet">
+      <div class="sheet-hd"><div class="sheet-title">系统设置</div><button onclick="closeModal()">${ico('close', 20)}</button></div>
+      <div class="sheet-body">
+        <div style="font-size:12px;color:var(--text-3);margin-bottom:8px;">界面语言（PRD 支持多语言）</div>
+        <div style="display:flex;gap:8px;margin-bottom:14px;">
+          <button class="chip active" onclick="showToast('当前已为简体中文')">简体中文</button>
+          <button class="chip" onclick="showToast('演示原型当前以简体中文展示')">English</button>
+          <button class="chip" onclick="showToast('演示原型当前以简体中文展示')">Bahasa Melayu</button>
+        </div>
+        <button class="btn-primary" style="width:100%;" onclick="closeModal();showToast('设置已保存')">完成</button>
+      </div>
+    </div>
+  `);
+}
+
+function openLogoutConfirm() {
+  openModal(`
+    <div class="dialog" style="text-align:center;">
+      <div style="font-size:15px;font-weight:700;margin-bottom:6px;">确认退出账号？</div>
+      <div style="font-size:12px;color:var(--text-3);margin-bottom:16px;">演示模式下退出将重置视角至默认状态</div>
+      <div style="display:flex;gap:10px;">
+        <button class="btn-secondary" onclick="closeModal()">取消</button>
+        <button class="btn-primary" onclick="closeModal();quickSwitchDemo('single');switchMainTab('home');showToast('已重置演示状态')">确认</button>
+      </div>
+    </div>
+  `, true);
+}
+
+function switchMainTab(tab) {
+  APP_STATE.mainTab = tab;
+  APP_STATE.subpages = [];
+  renderSubpages();
+  renderApp();
+}
+function jumpToCockpit(subTab) {
+  APP_STATE.mainTab = 'cockpit';
+  const target = APP_STATE.cockpitTabs.find(t => t.key === subTab);
+  if (target) target.visible = true;
+  APP_STATE.cockpitTab = subTab;
+  renderApp();
+}
+function searchWaybill(val) {
+  const code = (val || '').trim() || 'JT2839475610';
+  openSubpage('waybillTrack', '快件跟踪', { code });
+}
+function simulateScan() {
+  const input = document.getElementById('waybill-input');
+  if (input) input.value = 'JT2839475610';
+  showToast('扫码识别成功：JT2839475610');
+  setTimeout(() => searchWaybill('JT2839475610'), 350);
+}
+function handleQuickFunc(id) {
+  if (id === 'bank') return openSubpage('bankDetail', '企业银行');
+  if (id === 'order') return openSubpage('orderAnalysis', '订单分析');
+  if (id === 'volume') return openSubpage('volumeDetail', '业务量详情', { tab: 'pickup' });
+  if (id === 'meeting') return showToast('今日班前例会已完成打卡（出勤 36/36）');
+  if (id === 'leads') return showToast('本月跟进客户线索 12 条，已转化 4 家');
+  if (id === 'image') return showToast('网点形象评分：96分（达标）');
+  if (id === 'approval') return showToast('当前待处理审批事项：2 条');
+  if (id === 'inspect') return showToast('本月网点巡检已完成 4/4 次，全部合规');
+  const f = QUICK_FUNCS.find(x => x.id === id);
+  showToast(`已进入「${f ? f.name : id}」功能模块`);
+}
+function openWaybillList(title, count) {
+  openSubpage('waybillList', title, { count });
+}
+function toggleAlertExpand(id) {
+  const a = APP_STATE.alerts.find(x => x.id === id);
+  if (a) a.expanded = !a.expanded;
+  renderSubpages();
+}
+function markAlertDone(id) {
+  const a = APP_STATE.alerts.find(x => x.id === id);
+  if (a) { a.status = 'done'; a.expanded = false; }
+  showToast('已标记为处理完成');
+  renderSubpages();
+  renderApp();
+}
+function readMessage(id) {
+  const m = APP_STATE.messages.find(x => x.id === id);
+  if (m && m.unread) { m.unread = false; renderApp(); }
+  showToast(`已阅读：${m.title.slice(0, 14)}...`);
+}
+
+/* ======================== 12. MAIN RENDER ======================== */
+function renderApp() {
+  const main = document.getElementById('main-container');
+  let html = '';
+  switch (APP_STATE.mainTab) {
+    case 'home': html = renderHome(); break;
+    case 'workbench': html = renderWorkbench(); break;
+    case 'cockpit': html = renderCockpit(); break;
+    case 'inbox': html = renderInbox(); break;
+    case 'mine': html = renderMine(); break;
+  }
+  main.innerHTML = html;
+  renderTabbar();
+}
+
+renderApp();
+</script>
+</body>
+</html>
